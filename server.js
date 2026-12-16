@@ -1,0 +1,327 @@
+'use strict';
+/* Athena Drug Store – website + CMS server.
+   Zero dependencies: runs with plain Node.js 18+  →  node server.js */
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const zlib = require('zlib');
+const crypto = require('crypto');
+const store = require('./lib/store');
+const { pages, esc, published } = require('./lib/render');
+const images = require('./lib/images');
+
+store.init();
+store.adminConfig();
+const PORT = process.env.PORT || 3000;
+const ROOT = __dirname;
+const BOOT = Date.now().toString(36);
+const ver = () => BOOT + (store.getContent().updatedAt || '').replace(/\D/g, '').slice(-6);
+
+const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8',
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.ico': 'image/x-icon',
+  '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8', '.pdf': 'application/pdf', '.woff2': 'font/woff2' };
+const IMG_EXT = ['.jpg', '.jpeg', '.png', '.webp', '.gif'];
+const ROOTFILE_EXT = ['.html', '.txt', '.xml', '.json'];
+const RESERVED_ROOT = ['robots.txt', 'sitemap.xml', 'llms.txt'];
+
+/* ---------- helpers ---------- */
+function send(req, res, status, body, type, extra = {}) {
+  const headers = { 'Content-Type': type || 'text/html; charset=utf-8', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'X-Frame-Options': 'SAMEORIGIN', ...extra };
+  let buf = Buffer.isBuffer(body) ? body : Buffer.from(String(body));
+  if (buf.length > 1024 && /text|json|javascript|xml|svg/.test(headers['Content-Type']) && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) {
+    buf = zlib.gzipSync(buf); headers['Content-Encoding'] = 'gzip'; headers['Vary'] = 'Accept-Encoding';
+  }
+  headers['Content-Length'] = buf.length;
+  res.writeHead(status, headers);
+  res.end(req.method === 'HEAD' ? undefined : buf);
+}
+const sendJSON = (req, res, status, obj) => send(req, res, status, JSON.stringify(obj), MIME['.json'], { 'Cache-Control': 'no-store' });
+const redirect = (res, to, code = 301) => { res.writeHead(code, { Location: to }); res.end(); };
+
+function serveFile(req, res, file, cache) {
+  fs.stat(file, (err, st) => {
+    if (err || !st.isFile()) return notFound(req, res);
+    const ext = path.extname(file).toLowerCase();
+    const etag = `"${st.size.toString(36)}-${st.mtimeMs.toString(36)}"`;
+    const headers = { 'Cache-Control': cache || 'public, max-age=86400', ETag: etag };
+    if (ext === '.svg') headers['Content-Security-Policy'] = "default-src 'none'; style-src 'unsafe-inline'";
+    if (req.headers['if-none-match'] === etag) { res.writeHead(304, headers); return res.end(); }
+    send(req, res, 200, fs.readFileSync(file), MIME[ext] || 'application/octet-stream', headers);
+  });
+}
+function safeJoin(base, rel) {
+  const p = path.normalize(path.join(base, decodeURIComponent(rel)));
+  return p.startsWith(base + path.sep) || p === base ? p : null;
+}
+function readBody(req, limit) {
+  return new Promise((resolve, reject) => {
+    let size = 0; const chunks = [];
+    req.on('data', c => { size += c.length; if (size > limit) { reject(Object.assign(new Error('Request too large'), { status: 413 })); req.destroy(); } else chunks.push(c); });
+    req.on('end', () => { try { resolve(chunks.length ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : {}); } catch (e) { reject(Object.assign(new Error('Invalid JSON'), { status: 400 })); } });
+    req.on('error', reject);
+  });
+}
+const ipOf = req => String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+const buckets = new Map();
+function limited(key, max, windowMs) {
+  const now = Date.now(); const arr = (buckets.get(key) || []).filter(t => now - t < windowMs);
+  arr.push(now); buckets.set(key, arr); return arr.length > max;
+}
+const slugify = s => String(s).toLowerCase().normalize('NFKD').replace(/[^\w\s.-]/g, '').trim().replace(/[\s_]+/g, '-').replace(/-+/g, '-');
+const isEmail = s => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(s));
+
+/* ---------- sessions ---------- */
+const COOKIE = 'ads_admin';
+function sign(data) { return crypto.createHmac('sha256', store.sessionSecret()).update(data).digest('base64url'); }
+function makeToken() { const d = Buffer.from(JSON.stringify({ exp: Date.now() + 7 * 864e5 })).toString('base64url'); return d + '.' + sign(d); }
+function authed(req) {
+  const m = (req.headers.cookie || '').match(new RegExp(COOKIE + '=([^;]+)'));
+  if (!m) return false;
+  const [d, s] = m[1].split('.');
+  if (!d || !s) return false;
+  const good = sign(d);
+  if (good.length !== s.length || !crypto.timingSafeEqual(Buffer.from(good), Buffer.from(s))) return false;
+  try { return JSON.parse(Buffer.from(d, 'base64url').toString()).exp > Date.now(); } catch (e) { return false; }
+}
+const secureCookie = req => (req.headers['x-forwarded-proto'] || '').includes('https') || req.socket.encrypted;
+
+/* ---------- SEO files ---------- */
+function siteBase() { return (store.getContent().settings.siteUrl || '').replace(/\/$/, ''); }
+function autoSitemap() {
+  const c = store.getContent(), base = siteBase(), lm = (c.updatedAt || new Date().toISOString()).slice(0, 10);
+  const urls = [['/', '1.0'], ['/about-athena-drug-store/', '0.8'], ['/brands-of-athena-drug-store/', '0.8'], ['/products-of-athena-drug-store/', '0.9'], ['/regional-agent/', '0.7'], ['/contact-us/', '0.7']]
+    .map(([u, p]) => ({ loc: base + u, p }))
+    .concat(c.partners.map(p => ({ loc: `${base}/product-category/${p.slug}/`, p: '0.7' })))
+    .concat(published(c).map(p => ({ loc: `${base}/product/${p.slug}/`, p: '0.8', img: /^https?:/.test(p.image) ? p.image : base + p.image, title: p.name })));
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n` +
+    urls.map(u => `  <url><loc>${esc(u.loc)}</loc><lastmod>${lm}</lastmod><priority>${u.p}</priority>${u.img ? `<image:image><image:loc>${esc(u.img)}</image:loc><image:title>${esc(u.title)}</image:title></image:image>` : ''}</url>`).join('\n') + '\n</urlset>\n';
+}
+const autoRobots = () => `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: ${siteBase()}/sitemap.xml\n`;
+function autoLlms() {
+  const c = store.getContent(), s = c.settings, base = siteBase();
+  return `# ${s.siteName} (${s.shortName})\n\n> ${c.seo.pages.home.description}\n\n` +
+    `Family-owned drug store in ${s.address} and regional agent for pharmaceutical and wellness manufacturers across the Middle East (Saudi Arabia & GCC, Iraq, Egypt, Lebanon, Palestine, Jordan).\n\n` +
+    `## Key pages\n- [Home](${base}/)\n- [About us](${base}/about-athena-drug-store/)\n- [Partners & brands](${base}/brands-of-athena-drug-store/)\n- [All products](${base}/products-of-athena-drug-store/)\n- [Regional agent services](${base}/regional-agent/)\n- [Contact](${base}/contact-us/)\n\n` +
+    `## Partners\n${c.partners.map(p => `- [${p.name}](${base}/product-category/${p.slug}/) (${p.country}): ${p.description}`).join('\n')}\n\n` +
+    `## Products\n${published(c).map(p => `- [${p.name}](${base}/product/${p.slug}/): ${String(p.description).split('. ')[0]}.`).join('\n')}\n\n` +
+    `## Contact\n- Phone / WhatsApp: ${s.phone}\n- Email: ${s.email}\n- Location: ${s.address}\n- Hours: ${s.hours}\n`;
+}
+function seoFiles() {
+  const f = store.get('files');
+  return { robots: f.robots || '', llms: f.llms || '', sitemapMode: f.sitemapMode || 'auto', sitemapCustom: f.sitemapCustom || '' };
+}
+
+/* ---------- content validation ---------- */
+function validateContent(c) {
+  if (!c || typeof c !== 'object') return 'Content must be an object';
+  for (const k of ['settings', 'seo', 'sections']) if (!c[k] || typeof c[k] !== 'object') return `Missing "${k}"`;
+  if (!Array.isArray(c.products) || !Array.isArray(c.partners)) return 'Products and partners must be lists';
+  const seen = new Set();
+  for (const p of c.partners) { if (!p.slug || !/^[a-z0-9-]+$/.test(p.slug)) return `Partner "${p.name || '?'}" needs a valid slug (a-z, 0-9, -)`; if (seen.has('pt:' + p.slug)) return `Duplicate partner slug "${p.slug}"`; seen.add('pt:' + p.slug); }
+  for (const p of c.products) {
+    if (!p.name) return 'Every product needs a name';
+    if (!p.slug || !/^[a-z0-9-]+$/.test(p.slug)) return `Product "${p.name}" needs a valid slug (a-z, 0-9, -)`;
+    if (seen.has(p.slug)) return `Duplicate product slug "${p.slug}"`; seen.add(p.slug);
+    if (!c.partners.find(x => x.slug === p.partner)) return `Product "${p.name}" has an unknown partner`;
+  }
+  return null;
+}
+
+/* ---------- admin API ---------- */
+async function adminApi(req, res, route, url) {
+  const m = req.method;
+  if (route === 'login' && m === 'POST') {
+    if (limited('login:' + ipOf(req), 10, 15 * 60e3)) return sendJSON(req, res, 429, { error: 'Too many attempts. Try again in 15 minutes.' });
+    const b = await readBody(req, 4096);
+    if (!store.checkPassword(b.password || '')) return sendJSON(req, res, 401, { error: 'Wrong password' });
+    res.setHeader('Set-Cookie', `${COOKIE}=${makeToken()}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${7 * 86400}${secureCookie(req) ? '; Secure' : ''}`);
+    return sendJSON(req, res, 200, { ok: true });
+  }
+  if (route === 'logout' && m === 'POST') { res.setHeader('Set-Cookie', `${COOKIE}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0`); return sendJSON(req, res, 200, { ok: true }); }
+  if (!authed(req)) return sendJSON(req, res, 401, { error: 'Not logged in' });
+  if (m !== 'GET' && req.headers['x-requested-with'] !== 'ads-admin') return sendJSON(req, res, 403, { error: 'Bad request origin' });
+
+  const c = store.getContent();
+  switch (route) {
+    case 'me': return sendJSON(req, res, 200, { ok: true, envPassword: !!process.env.ADMIN_PASSWORD, dataDir: store.DATA_DIR });
+    case 'stats': {
+      const msgs = store.get('messages');
+      return sendJSON(req, res, 200, { products: c.products.length, published: published(c).length, partners: c.partners.length, messages: msgs.length, unread: msgs.filter(x => !x.read).length, subscribers: store.get('subscribers').length, media: fs.readdirSync(store.DIRS.uploads).length, updatedAt: c.updatedAt });
+    }
+    case 'content':
+      if (m === 'GET') return sendJSON(req, res, 200, c);
+      if (m === 'PUT') {
+        const b = await readBody(req, 4e6); const err = validateContent(b);
+        if (err) return sendJSON(req, res, 400, { error: err });
+        return sendJSON(req, res, 200, { ok: true, updatedAt: store.saveContent(b).updatedAt });
+      }
+      break;
+    case 'revisions':
+      if (m === 'GET') return sendJSON(req, res, 200, store.listRevisions());
+      if (m === 'POST') { const b = await readBody(req, 4096); const r = store.readRevision(b.name || ''); if (!r) return sendJSON(req, res, 404, { error: 'Revision not found' }); store.saveContent(r); return sendJSON(req, res, 200, { ok: true }); }
+      break;
+    case 'upload': {
+      const b = await readBody(req, 14e6);
+      const ext = path.extname(String(b.filename || '')).toLowerCase();
+      if (!IMG_EXT.includes(ext)) return sendJSON(req, res, 400, { error: 'Images only: JPG, PNG, WEBP or GIF' });
+      const data = Buffer.from(String(b.data || '').replace(/^data:[^;]+;base64,/, ''), 'base64');
+      if (!data.length || data.length > 10e6) return sendJSON(req, res, 400, { error: 'Image must be under 10 MB' });
+      let name = slugify(path.basename(b.filename, ext)).slice(0, 60) || 'image';
+      let file = name + ext, i = 1;
+      while (fs.existsSync(path.join(store.DIRS.uploads, file))) file = `${name}-${i++}${ext}`;
+      fs.writeFileSync(path.join(store.DIRS.uploads, file), data);
+      return sendJSON(req, res, 200, { ok: true, url: '/uploads/' + file, name: file });
+    }
+    case 'media':
+      if (m === 'GET') return sendJSON(req, res, 200, fs.readdirSync(store.DIRS.uploads).filter(f => !f.startsWith('.')).map(f => { const st = fs.statSync(path.join(store.DIRS.uploads, f)); return { name: f, url: '/uploads/' + f, size: st.size, mtime: st.mtimeMs }; }).sort((a, b) => b.mtime - a.mtime));
+      if (m === 'DELETE') { const f = safeJoin(store.DIRS.uploads, url.searchParams.get('name') || ''); if (!f || !fs.existsSync(f)) return sendJSON(req, res, 404, { error: 'Not found' }); fs.unlinkSync(f); return sendJSON(req, res, 200, { ok: true }); }
+      break;
+    case 'seofiles':
+      if (m === 'GET') return sendJSON(req, res, 200, { ...seoFiles(), sitemapAuto: autoSitemap(), robotsAuto: autoRobots(), llmsAuto: autoLlms(), base: siteBase() });
+      if (m === 'PUT') {
+        const b = await readBody(req, 2e6);
+        if (b.sitemapMode === 'custom' && b.sitemapCustom && !/<urlset|<sitemapindex/.test(b.sitemapCustom)) return sendJSON(req, res, 400, { error: 'That does not look like a valid sitemap XML (missing <urlset> or <sitemapindex>).' });
+        store.set('files', { robots: String(b.robots || ''), llms: String(b.llms || ''), sitemapMode: b.sitemapMode === 'custom' ? 'custom' : 'auto', sitemapCustom: String(b.sitemapCustom || '') });
+        return sendJSON(req, res, 200, { ok: true });
+      }
+      break;
+    case 'rootfiles':
+      if (m === 'GET') return sendJSON(req, res, 200, fs.readdirSync(store.DIRS.root).map(f => ({ name: f, url: '/' + f, size: fs.statSync(path.join(store.DIRS.root, f)).size })));
+      if (m === 'POST') {
+        const b = await readBody(req, 2e6); const name = path.basename(String(b.filename || '')).replace(/[^\w.-]/g, '');
+        if (!ROOTFILE_EXT.includes(path.extname(name).toLowerCase())) return sendJSON(req, res, 400, { error: 'Allowed: .html .txt .xml .json (e.g. Google/Bing verification files)' });
+        if (RESERVED_ROOT.includes(name.toLowerCase())) return sendJSON(req, res, 400, { error: `${name} is managed in the SEO Files section` });
+        fs.writeFileSync(path.join(store.DIRS.root, name), Buffer.from(String(b.data || '').replace(/^data:[^;]*;base64,/, ''), 'base64'));
+        return sendJSON(req, res, 200, { ok: true });
+      }
+      if (m === 'DELETE') { const f = safeJoin(store.DIRS.root, url.searchParams.get('name') || ''); if (!f || !fs.existsSync(f)) return sendJSON(req, res, 404, { error: 'Not found' }); fs.unlinkSync(f); return sendJSON(req, res, 200, { ok: true }); }
+      break;
+    case 'messages': {
+      let list = store.get('messages');
+      if (m === 'GET') return sendJSON(req, res, 200, list);
+      if (m === 'PATCH') { const b = await readBody(req, 4096); list = list.map(x => x.id === b.id ? { ...x, read: !!b.read } : x); store.set('messages', list); return sendJSON(req, res, 200, { ok: true }); }
+      if (m === 'DELETE') { store.set('messages', list.filter(x => x.id !== url.searchParams.get('id'))); return sendJSON(req, res, 200, { ok: true }); }
+      break;
+    }
+    case 'subscribers': {
+      const list = store.get('subscribers');
+      if (m === 'GET') return sendJSON(req, res, 200, list);
+      if (m === 'DELETE') { store.set('subscribers', list.filter(x => x.email !== url.searchParams.get('email'))); return sendJSON(req, res, 200, { ok: true }); }
+      break;
+    }
+    case 'password': {
+      if (process.env.ADMIN_PASSWORD) return sendJSON(req, res, 400, { error: 'The password is set by the ADMIN_PASSWORD secret. Change it there.' });
+      const b = await readBody(req, 4096);
+      if (!store.checkPassword(b.current || '')) return sendJSON(req, res, 400, { error: 'Current password is wrong' });
+      if (String(b.next || '').length < 10) return sendJSON(req, res, 400, { error: 'New password must be at least 10 characters' });
+      store.setPassword(b.next);
+      res.setHeader('Set-Cookie', `${COOKIE}=${makeToken()}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${7 * 86400}${secureCookie(req) ? '; Secure' : ''}`);
+      return sendJSON(req, res, 200, { ok: true });
+    }
+    case 'backup': {
+      const enc = dir => Object.fromEntries(fs.readdirSync(dir).filter(f => !f.startsWith('.')).map(f => [f, fs.readFileSync(path.join(dir, f)).toString('base64')]));
+      const data = { app: 'athena-drug-store', version: 1, createdAt: new Date().toISOString(), content: c, messages: store.get('messages'), subscribers: store.get('subscribers'), files: store.get('files'), uploads: enc(store.DIRS.uploads), rootFiles: enc(store.DIRS.root) };
+      return send(req, res, 200, JSON.stringify(data), MIME['.json'], { 'Content-Disposition': `attachment; filename="athena-backup-${new Date().toISOString().slice(0, 10)}.json"`, 'Cache-Control': 'no-store' });
+    }
+    case 'export-images': {
+      const out = await images.exportProductImages(c, ROOT, store.DIRS.uploads);
+      return send(req, res, 200, out.buffer, 'application/zip', { 'Content-Disposition': `attachment; filename="athena-product-images-${new Date().toISOString().slice(0, 10)}.zip"`, 'Cache-Control': 'no-store', 'X-Images-Ok': String(out.ok), 'X-Images-Failed': String(out.failed) });
+    }
+    case 'import-images': {
+      if (m !== 'POST') break;
+      const next = JSON.parse(JSON.stringify(c));
+      const r = await images.importRemoteImages(next, store.DIRS.uploads);
+      if (r.imported) store.saveContent(next);
+      return sendJSON(req, res, 200, r);
+    }
+    case 'restore': {
+      const b = await readBody(req, 150e6);
+      if (b.app !== 'athena-drug-store' || !b.content) return sendJSON(req, res, 400, { error: 'This is not an Athena backup file' });
+      const err = validateContent(b.content); if (err) return sendJSON(req, res, 400, { error: 'Backup content invalid: ' + err });
+      store.saveContent(b.content);
+      if (Array.isArray(b.messages)) store.set('messages', b.messages);
+      if (Array.isArray(b.subscribers)) store.set('subscribers', b.subscribers);
+      if (b.files) store.set('files', b.files);
+      const dec = (dir, obj, allowed) => Object.entries(obj || {}).forEach(([n, d]) => { const name = path.basename(n); if (allowed.includes(path.extname(name).toLowerCase())) fs.writeFileSync(path.join(dir, name), Buffer.from(d, 'base64')); });
+      dec(store.DIRS.uploads, b.uploads, IMG_EXT); dec(store.DIRS.root, b.rootFiles, ROOTFILE_EXT);
+      return sendJSON(req, res, 200, { ok: true });
+    }
+  }
+  return sendJSON(req, res, 404, { error: 'Unknown admin endpoint' });
+}
+
+/* ---------- public API ---------- */
+async function publicApi(req, res, route) {
+  if (req.method !== 'POST') return sendJSON(req, res, 405, { error: 'Method not allowed' });
+  if (limited(route + ':' + ipOf(req), 6, 10 * 60e3)) return sendJSON(req, res, 429, { error: 'Too many requests – please try again later.' });
+  const b = await readBody(req, 20e3);
+  if (b.website) return sendJSON(req, res, 200, { ok: true }); // honeypot
+  if (route === 'contact') {
+    const clip = (v, n) => String(v || '').trim().slice(0, n);
+    const msg = { id: crypto.randomUUID(), date: new Date().toISOString(), name: clip(b.name, 120), email: clip(b.email, 160), phone: clip(b.phone, 40), subject: clip(b.subject, 80), message: clip(b.message, 4000), read: false };
+    if (!msg.name || !isEmail(msg.email) || !msg.message) return sendJSON(req, res, 400, { error: 'Please add your name, a valid email and a message.' });
+    const list = store.get('messages'); list.unshift(msg); store.set('messages', list.slice(0, 5000));
+    return sendJSON(req, res, 200, { ok: true });
+  }
+  if (route === 'subscribe') {
+    const email = String(b.email || '').trim().toLowerCase().slice(0, 160);
+    if (!isEmail(email)) return sendJSON(req, res, 400, { error: 'Please enter a valid email.' });
+    const list = store.get('subscribers');
+    if (!list.find(x => x.email === email)) { list.unshift({ email, date: new Date().toISOString() }); store.set('subscribers', list); }
+    return sendJSON(req, res, 200, { ok: true });
+  }
+  return sendJSON(req, res, 404, { error: 'Not found' });
+}
+
+function notFound(req, res) { send(req, res, 404, pages.notFound(store.getContent(), ver())); }
+
+/* ---------- router ---------- */
+const OLD_REDIRECTS = { '/about-us/': '/about-athena-drug-store/', '/shop/': '/products-of-athena-drug-store/', '/home/': '/', '/products/': '/products-of-athena-drug-store/', '/brands/': '/brands-of-athena-drug-store/', '/contact/': '/contact-us/', '/about/': '/about-athena-drug-store/' };
+
+const server = http.createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url, 'http://local');
+    let p = url.pathname;
+    if (p.startsWith('/api/')) {
+      if (p.startsWith('/api/admin/')) return await adminApi(req, res, p.slice(11).replace(/\/$/, ''), url);
+      return await publicApi(req, res, p.slice(5).replace(/\/$/, ''));
+    }
+    if (req.method !== 'GET' && req.method !== 'HEAD') return send(req, res, 405, 'Method not allowed', MIME['.txt']);
+
+    // static assets
+    if (/^\/(css|js|img)\//.test(p)) { const f = safeJoin(path.join(ROOT, 'public'), p); return f ? serveFile(req, res, f, url.search ? 'public, max-age=31536000, immutable' : 'public, max-age=86400') : notFound(req, res); }
+    if (p.startsWith('/uploads/')) { const f = safeJoin(store.DIRS.uploads, p.slice(9)); return f ? serveFile(req, res, f, 'public, max-age=604800') : notFound(req, res); }
+    if (p === '/admin') return redirect(res, '/admin/', 302);
+    if (p.startsWith('/admin/')) { const rel = p.slice(7) || 'index.html'; const f = safeJoin(path.join(ROOT, 'admin'), rel); return f ? serveFile(req, res, f, 'no-cache') : notFound(req, res); }
+    if (p === '/favicon.ico') return serveFile(req, res, path.join(ROOT, 'public/img/icon-32.png'));
+
+    // SEO files
+    if (p === '/robots.txt') { const f = seoFiles(); return send(req, res, 200, f.robots.trim() ? f.robots : autoRobots(), MIME['.txt']); }
+    if (p === '/sitemap.xml') { const f = seoFiles(); return send(req, res, 200, f.sitemapMode === 'custom' && f.sitemapCustom.trim() ? f.sitemapCustom : autoSitemap(), MIME['.xml']); }
+    if (p === '/llms.txt') { const f = seoFiles(); return send(req, res, 200, f.llms.trim() ? f.llms : autoLlms(), MIME['.txt']); }
+    // verification / root files uploaded from the admin
+    if (/^\/[\w.-]+\.(html|txt|xml|json)$/i.test(p)) { const f = path.join(store.DIRS.root, path.basename(p)); if (fs.existsSync(f)) return serveFile(req, res, f, 'no-cache'); }
+
+    // pretty URLs: enforce trailing slash
+    if (p !== '/' && !p.endsWith('/') && !path.extname(p)) return redirect(res, p + '/' + url.search);
+    if (OLD_REDIRECTS[p]) return redirect(res, OLD_REDIRECTS[p]);
+
+    const c = store.getContent(), v = ver();
+    let html = null, mm;
+    if (p === '/') html = pages.home(c, v);
+    else if (p === '/about-athena-drug-store/') html = pages.about(c, v);
+    else if (p === '/regional-agent/') html = pages.regional(c, v);
+    else if (p === '/brands-of-athena-drug-store/') html = pages.partners(c, v);
+    else if (p === '/products-of-athena-drug-store/' || /^\/products-of-athena-drug-store\/page\/\d+\/$/.test(p)) html = pages.products(c, v);
+    else if (p === '/contact-us/') html = pages.contact(c, v);
+    else if ((mm = p.match(/^\/product-category\/([\w-]+)\/$/))) html = mm[1] === 'all-products' ? pages.products(c, v) : pages.products(c, v, mm[1]);
+    else if ((mm = p.match(/^\/product\/([\w-]+)\/$/))) html = pages.product(c, v, mm[1]);
+    if (!html) return notFound(req, res);
+    send(req, res, 200, html, MIME['.html'], { 'Cache-Control': 'no-cache' });
+  } catch (e) {
+    console.error(e);
+    if (!res.headersSent) sendJSON(req, res, e.status || 500, { error: e.status ? e.message : 'Server error' });
+  }
+});
+
+server.listen(PORT, '0.0.0.0', () => console.log(`Athena Drug Store running on http://localhost:${PORT}  (data: ${store.DATA_DIR})`));

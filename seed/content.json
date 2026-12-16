@@ -1,0 +1,639 @@
+{
+  "settings": {
+    "siteName": "Athena Drug Store",
+    "shortName": "ADS",
+    "siteUrl": "https://athena-ds.com",
+    "phone": "+962 790598125",
+    "whatsapp": "962790598125",
+    "email": "info@athena-ds.com",
+    "address": "Amman, Jordan",
+    "hours": "Sun – Thu · 9:00 – 16:00",
+    "hoursSchema": "Su,Mo,Tu,We,Th 09:00-16:00",
+    "social": {
+      "facebook": "",
+      "instagram": "",
+      "youtube": "",
+      "twitter": "",
+      "linkedin": ""
+    },
+    "tracking": {
+      "ga4": "",
+      "gtm": "",
+      "facebookPixel": "616065183258705",
+      "googleVerification": "",
+      "bingVerification": ""
+    },
+    "designedBy": {
+      "label": "Designed by Abdallah Battah",
+      "url": "https://abdallahbattah.com"
+    }
+  },
+  "seo": {
+    "titleSuffix": " | Athena Drug Store",
+    "defaultOgImage": "/img/og-default.jpg",
+    "pages": {
+      "home": {
+        "title": "Athena Drug Store (ADS) | Health & Beauty Products in Amman, Jordan",
+        "description": "Family-owned drug store and Middle East regional agent in Amman, Jordan. BioFrost, Eace Gum, Ha Noi CPC1 and PolyPharma – with expert advice and fast delivery.",
+        "ogImage": ""
+      },
+      "about": {
+        "title": "About Athena Drug Store | Family-Owned Drug Store in Jordan",
+        "description": "Athena Drug Store (ADS) is a family-owned and operated store in Amman serving the community with high-quality health and beauty products and expert pharmacist advice.",
+        "ogImage": ""
+      },
+      "regional": {
+        "title": "Regional Agent for Pharma Manufacturers in the Middle East | ADS",
+        "description": "ADS connects pharmaceutical and wellness manufacturers with distributors across Saudi Arabia, the GCC, Iraq, Egypt, Lebanon, Palestine and Jordan.",
+        "ogImage": ""
+      },
+      "partners": {
+        "title": "Our Partners & Brands | BioFrost, Eace Gum, CPC1, PolyPharma",
+        "description": "Trusted manufacturers from Finland, Denmark, Vietnam and Canada, brought to Jordan by Athena Drug Store.",
+        "ogImage": ""
+      },
+      "products": {
+        "title": "All Products | Health & Beauty Products in Jordan",
+        "description": "Browse 17 health and beauty products from BioFrost, Eace Gum, Ha Noi CPC1 and PolyPharma – available in Jordan through Athena Drug Store.",
+        "ogImage": ""
+      },
+      "contact": {
+        "title": "Contact Athena Drug Store | Amman, Jordan",
+        "description": "Contact Athena Drug Store in Amman: +962 790598125, info@athena-ds.com. Orders, product questions and partnerships – Sun to Thu, 9:00–16:00.",
+        "ogImage": ""
+      }
+    }
+  },
+  "sections": {
+    "hero": {
+      "introEyebrow": "Amman · Jordan",
+      "introTitle": "Wisdom in",
+      "introTitleEm": "every dose",
+      "introText": "Welcome to Athena Drug Store (ADS) in the heart of Jordan – high-quality health and beauty products, chosen with care for you and your family.",
+      "outroEyebrow": "Inspired by Athena",
+      "outroTitle": "Ancient wisdom.",
+      "outroTitleEm": "Modern care.",
+      "outroText": "Prescription and OTC medicines, vitamins, supplements and beauty – with expert advice and fast delivery."
+    },
+    "gifts": {
+      "eyebrow": "The Spirit of Athena",
+      "title": "Three symbols, one promise of care",
+      "text": "Athena was the Greek goddess of wisdom. Her owl, her olive tree and the bowl of her healing sister-goddess Hygieia shape everything we do.",
+      "items": [
+        {
+          "label": "The Owl · Wisdom",
+          "title": "Expert Advice",
+          "text": "Our pharmacists guide you on every medicine, so you use it safely and effectively."
+        },
+        {
+          "label": "The Olive · Nature",
+          "title": "High-Quality Products",
+          "text": "Carefully selected brands, many built on natural extracts, from Finland to Vietnam."
+        },
+        {
+          "label": "The Bowl · Health",
+          "title": "Trusted Pharmacy",
+          "text": "Prescription and OTC medicines, vitamins and supplements – the symbol of pharmacy since ancient Greece."
+        }
+      ]
+    },
+    "about": {
+      "eyebrow": "About Athena Drug Store",
+      "title": "A family store, rooted in Amman",
+      "text": "Athena Drug Store (ADS) is a family-owned and operated business that has served the local community for many years, with one goal: the highest quality products and service for every health and beauty need. We carry prescription and over-the-counter medications, health and wellness products, vitamins, supplements and beauty essentials – and our pharmacists are always available to advise you.",
+      "mission": "Helping people look & feel their best",
+      "image": "/img/beauty-shopping.jpg",
+      "why": [
+        {
+          "title": "High-Quality Products",
+          "text": "From trusted international manufacturers."
+        },
+        {
+          "title": "Affordable Prices",
+          "text": "Fair pricing on everyday essentials."
+        },
+        {
+          "title": "Wide Variety",
+          "text": "Health, wellness, skin and hair care."
+        },
+        {
+          "title": "Expert Advice",
+          "text": "Pharmacists who answer every question."
+        }
+      ],
+      "button": "Talk to a Pharmacist"
+    },
+    "partners": {
+      "eyebrow": "Partners & Brands",
+      "title": "Our international partners",
+      "text": "Trusted manufacturers from three continents, brought to Jordan and the region by ADS."
+    },
+    "spotlight": {
+      "enabled": true,
+      "eyebrow": "Product Spotlight · Eace Gum",
+      "title": "Energy",
+      "titleEm": "in 5 minutes",
+      "titleEnd": "of chewing",
+      "text": "Gum+ Energy Boost: sugar-free ice-mint gum with caffeine plus vitamins B6 & B12, which help reduce tiredness and fatigue. Fast, light and fits in your pocket.",
+      "image": "/img/eace-energy-boost-athlete.jpg",
+      "packImage": "/img/eace-energy-boost-pack.jpg",
+      "button": "Order · JOD 2.500",
+      "product": "eace-energy-gum",
+      "note": "Max 6 pieces/day · Not for children or pregnant women",
+      "facts": [
+        {
+          "value": "B6 + B12",
+          "label": "Vitamins"
+        },
+        {
+          "value": "0g",
+          "label": "Sugar"
+        },
+        {
+          "value": "Ice",
+          "label": "Mint flavour"
+        },
+        {
+          "value": "12",
+          "label": "Pieces / pack"
+        }
+      ]
+    },
+    "favourites": {
+      "eyebrow": "Our Best Brands",
+      "title": "Customer favourites"
+    },
+    "catalog": {
+      "eyebrow": "Partners & Brands",
+      "title": "The full collection",
+      "text": "We are proud to offer a range of high-quality products for the health and beauty needs of our customers. Filter by partner, or search for a product."
+    },
+    "shop": {
+      "eyebrow": "We are waiting for your shopping",
+      "title": "Beauty & wellness, in store or at your door",
+      "text": "From skincare and makeup to haircare, vitamins and more – browse by category or ask for exactly what you need. Questions? Our customer care team is always here to help.",
+      "categories": [
+        "Skincare",
+        "Makeup",
+        "Haircare",
+        "Vitamins",
+        "Supplements",
+        "Pain Relief"
+      ],
+      "image1": "/img/beauty-shopping-wide.jpg",
+      "label1Small": "In store",
+      "label1": "Visit us in Amman",
+      "image2": "/img/happy-customer-delivery.jpg",
+      "label2Small": "Online",
+      "label2": "Fast delivery across Jordan"
+    },
+    "regional": {
+      "eyebrow": "Regional Agent",
+      "title": "Your gateway to Middle East markets",
+      "text": "ADS connects manufacturers with distributors across Saudi Arabia and the GCC, Iraq, Egypt, Lebanon, Palestine and Jordan – bringing local market knowledge, consumer insight and on-the-ground support.",
+      "services": [
+        "Market entry & distributor matching",
+        "Product training for sales teams",
+        "Technical & after-sales support",
+        "Market trends & customer insight"
+      ],
+      "button": "Become a Partner",
+      "details": [
+        "As a regional agent – a manufacturer’s representative – ADS promotes and sells manufacturers’ products to distributors and end users across the region, working on a commission basis.",
+        "We are especially valuable to manufacturers with a limited presence in the Middle East, or those entering new markets: our local knowledge of consumer preferences and buying habits helps tailor products and marketing for each country.",
+        "Our services can include product training, technical support, after-sales service, identifying new sales opportunities and reporting on market trends and customer needs."
+      ]
+    },
+    "cta": {
+      "eyebrow": "Your Health Needs",
+      "title": "Helping you look and feel your best",
+      "text": "Thank you for considering us for your health and beauty needs. Order, ask about a product or explore a partnership – our team replies quickly during working hours.",
+      "background": "/img/pharmacy-store.jpg"
+    },
+    "contact": {
+      "eyebrow": "Get in touch",
+      "title": "We would love to hear from you",
+      "text": "Questions about a product, an order or becoming a partner? Send us a message and our team will reply during working hours.",
+      "mapQuery": "Amman, Jordan"
+    },
+    "footer": {
+      "text": "Welcome to Athena store – your one-stop shop for all things beauty and wellness, inspired by the wisdom of Athena.",
+      "newsletterText": "Subscribe for our latest products and offers, straight to your inbox."
+    }
+  },
+  "partners": [
+    {
+      "slug": "biofrost",
+      "name": "BioFrost",
+      "country": "Finland",
+      "logo": "https://athena-ds.com/wp-content/uploads/2025/02/logo-athenas.jpg",
+      "description": "Cold therapy, done naturally – drug-free pain-relief gels for muscles and joints.",
+      "seoTitle": "BioFrost Cold Therapy Gels in Jordan | Athena Drug Store",
+      "seoDescription": "Shop BioFrost Relief and Active cold & cold-heat therapy gels in Jordan – drug-free relief for muscles and joints. Fast delivery from Athena Drug Store."
+    },
+    {
+      "slug": "eacegum",
+      "name": "Eace Gum",
+      "country": "Denmark",
+      "logo": "https://athena-ds.com/wp-content/uploads/2023/03/eas-1.jpg",
+      "description": "A Danish startup founded in 2019 to reinvent chewing gum – functional gums that give everyday life an extra boost.",
+      "seoTitle": "Eace Gum Functional Chewing Gum in Jordan | Athena Drug Store",
+      "seoDescription": "Eace Gum+ Energy Boost, White Smile, Immunity Boost, Vitamin Boost and Healthy Teeth – functional Danish chewing gums available in Jordan."
+    },
+    {
+      "slug": "cpc1hn",
+      "name": "Ha Noi CPC1",
+      "country": "Vietnam",
+      "logo": "https://athena-ds.com/wp-content/uploads/2023/03/3.jpg",
+      "description": "One of Vietnam’s leading OTC brands – trusted remedies and the Cjel jelly supplement range.",
+      "seoTitle": "Ha Noi CPC1 & Cjel Supplements in Jordan | Athena Drug Store",
+      "seoDescription": "Cjel Beauty, Iron, Bone, Befit, Calci D3K2 and Newborn D3K2 drops from Ha Noi CPC1 – available in Jordan through Athena Drug Store."
+    },
+    {
+      "slug": "polypharma",
+      "name": "PolyPharma",
+      "country": "Canada",
+      "logo": "https://athena-ds.com/wp-content/uploads/2023/03/poly.jpg",
+      "description": "A proudly Canadian company committed to quality products and better access to health.",
+      "seoTitle": "PolyPharma Supplements in Jordan | Athena Drug Store",
+      "seoDescription": "NexFerrous® 40 iron capsules and Rena-vite® for kidney patients from PolyPharma, Canada – available in Jordan."
+    }
+  ],
+  "products": [
+    {
+      "slug": "cold-therapy-biofrost-relief",
+      "name": "Cold Therapy Biofrost Relief",
+      "partner": "biofrost",
+      "image": "https://athena-ds.com/wp-content/uploads/2025/02/relief-biofrost-web-500x500-1.jpg",
+      "price": "",
+      "sizes": [
+        "60 ml",
+        "100 ml",
+        "175 ml"
+      ],
+      "tagline": "Drug-free relief for muscles and joints",
+      "description": "A drug-free cold gel that eases pain through cold therapy. Menthol, eucalyptus and peppermint cool the skin for fast, long-lasting relief.",
+      "points": [
+        "Arthritis, back pain and joint stiffness",
+        "Neck, shoulder and lower back pain",
+        "Strains, sprains, sports injuries and bruises",
+        "Supports faster muscle recovery"
+      ],
+      "warning": "For external use only. Avoid eyes and broken skin.",
+      "featured": true,
+      "status": "published",
+      "seoTitle": "",
+      "seoDescription": ""
+    },
+    {
+      "slug": "cold-therapy-biofrost-relief-roll-on-75ml",
+      "name": "Cold Therapy Biofrost – Relief (Roll-On 75ml)",
+      "partner": "biofrost",
+      "image": "https://athena-ds.com/wp-content/uploads/2025/02/relief-roll-on-75ml-500x500-1.jpg",
+      "price": "",
+      "sizes": [
+        "75 ml Roll-On"
+      ],
+      "tagline": "",
+      "description": "The Biofrost Relief cold gel in a mess-free roll-on – ideal for your gym bag, office or travel.",
+      "points": [
+        "Back and joint pain",
+        "Muscle soreness",
+        "Sprains and repetitive strain"
+      ],
+      "warning": "For external use only. Avoid eyes and broken skin.",
+      "featured": false,
+      "status": "published",
+      "seoTitle": "",
+      "seoDescription": ""
+    },
+    {
+      "slug": "biofrost-active-cold-heat-therapy",
+      "name": "Biofrost Active – Cold Heat Therapy",
+      "partner": "biofrost",
+      "image": "https://athena-ds.com/wp-content/uploads/2025/02/active-biofrost-web-1-500x500-1.jpg",
+      "price": "",
+      "sizes": [
+        "60 ml",
+        "100 ml",
+        "175 ml"
+      ],
+      "tagline": "Cools first, then gently warms",
+      "description": "A cold-heat gel that cools first, then gently warms – easing muscle and joint pain and supporting recovery. Made with ten plant extracts including arnica, rosemary and menthol.",
+      "points": [
+        "Muscle tension and stiffness",
+        "Joint pain",
+        "Post-exercise recovery",
+        "Absorbs within minutes"
+      ],
+      "warning": "For external use only. Avoid eyes and broken skin.",
+      "featured": true,
+      "status": "published",
+      "seoTitle": "",
+      "seoDescription": ""
+    },
+    {
+      "slug": "biofrost-active-roll-on",
+      "name": "Biofrost – Active Roll-On",
+      "partner": "biofrost",
+      "image": "https://athena-ds.com/wp-content/uploads/2025/02/active-roll-on-75-500x500-1.jpg",
+      "price": "",
+      "sizes": [
+        "75 ml Roll-On"
+      ],
+      "tagline": "",
+      "description": "The Biofrost Active cold-heat formula in a 75 ml roll-on, with ten natural extracts to relax muscles and relieve pain.",
+      "points": [
+        "Apply a layer to the affected area",
+        "Massage lightly",
+        "Perfect on the go"
+      ],
+      "warning": "For external use only. Avoid eyes and broken skin.",
+      "featured": false,
+      "status": "published",
+      "seoTitle": "",
+      "seoDescription": ""
+    },
+    {
+      "slug": "eace-energy-gum",
+      "name": "EACE Energy Gum",
+      "partner": "eacegum",
+      "image": "/img/eace-energy-boost-pack.jpg",
+      "price": "JOD 2.500",
+      "sizes": [
+        "12 PK",
+        "Ice Mint"
+      ],
+      "tagline": "An instant energy boost, on the go",
+      "description": "Sugar-free caffeinated mint gum with vitamins B6 and B12, which help reduce tiredness and fatigue – a fast boost, about half an energy drink.",
+      "points": [
+        "Chew for at least 5 minutes",
+        "Up to 6 pieces a day (ages 15+)"
+      ],
+      "warning": "Not suitable for children or pregnant women.",
+      "featured": true,
+      "status": "published",
+      "seoTitle": "",
+      "seoDescription": ""
+    },
+    {
+      "slug": "white-smile-12-pk",
+      "name": "WHITE SMILE – 12 PK",
+      "partner": "eacegum",
+      "image": "https://athena-ds.com/wp-content/uploads/2023/03/whith.jpg",
+      "price": "",
+      "sizes": [
+        "12 PK",
+        "Menthol Mint"
+      ],
+      "tagline": "A smile never goes out of fashion",
+      "description": "A smile never goes out of fashion. Fluoride supports tooth mineralisation, while calcium carbonate helps keep teeth clean and whiter.",
+      "points": [
+        "Chew for at least 5 minutes – ideally 20",
+        "3 times a day after eating or drinking",
+        "3–6 pieces daily"
+      ],
+      "warning": "Not suitable for children under 12.",
+      "featured": true,
+      "status": "published",
+      "seoTitle": "",
+      "seoDescription": ""
+    },
+    {
+      "slug": "healthy-teeth-12-pk",
+      "name": "HEALTHY TEETH – 12 PK",
+      "partner": "eacegum",
+      "image": "https://athena-ds.com/wp-content/uploads/2023/03/health.jpg",
+      "price": "",
+      "sizes": [
+        "12 PK",
+        "Sugar-free"
+      ],
+      "tagline": "",
+      "description": "Sugar-free gum with fluoride and green tea extract for fresh breath and healthy teeth.",
+      "points": [
+        "Chew for at least 5 minutes",
+        "3–6 pieces daily"
+      ],
+      "warning": "Not suitable for children under 12.",
+      "featured": false,
+      "status": "published",
+      "seoTitle": "",
+      "seoDescription": ""
+    },
+    {
+      "slug": "immunity-boost-eacegum",
+      "name": "IMMUNITY BOOST Eacegum",
+      "partner": "eacegum",
+      "image": "https://athena-ds.com/wp-content/uploads/2025/02/EACEGUMIMMUNITYBOOSTKATALOGPICTURE2.webp",
+      "price": "",
+      "sizes": [
+        "12 PK",
+        "Lemon & Ginger"
+      ],
+      "tagline": "",
+      "description": "Lemon and ginger gum with vitamin C, which contributes to the normal function of the immune system.",
+      "points": [
+        "Chew for at least 5 minutes",
+        "1–4 pieces per day"
+      ],
+      "warning": "Excessive consumption may have a laxative effect.",
+      "featured": true,
+      "status": "published",
+      "seoTitle": "",
+      "seoDescription": ""
+    },
+    {
+      "slug": "vitamin-boost-12-pk",
+      "name": "VITAMIN BOOST – 12 PK",
+      "partner": "eacegum",
+      "image": "https://athena-ds.com/wp-content/uploads/2023/03/vitamin.jpg",
+      "price": "",
+      "sizes": [
+        "12 PK",
+        "Mint"
+      ],
+      "tagline": "",
+      "description": "Each piece provides 25% of the daily recommended intake of ten vitamins – supporting immunity, hair, skin and reduced fatigue.",
+      "points": [
+        "Chew for at least 5 minutes",
+        "Best taken with a meal"
+      ],
+      "warning": "Food supplements should not replace a varied, balanced diet.",
+      "featured": true,
+      "status": "published",
+      "seoTitle": "",
+      "seoDescription": ""
+    },
+    {
+      "slug": "cjel-beauty",
+      "name": "Cjel Beauty",
+      "partner": "cpc1hn",
+      "image": "https://athena-ds.com/wp-content/uploads/2023/12/9485a5c1-45ca-41f0-92b1-cecbbd8ecc99-600x645.jpg",
+      "price": "",
+      "sizes": [
+        "Jelly sachets"
+      ],
+      "tagline": "",
+      "description": "Beauty from within: hydrolysed collagen (750 mg), vitamin C, olive-extract hydroxytyrosol, biotin and sodium hyaluronate in every sachet.",
+      "points": [
+        "Smoother, firmer-looking skin",
+        "Supports collagen production",
+        "Helps reduce the look of dark spots",
+        "Strengthens hair, limits breakage"
+      ],
+      "warning": "Food supplements should not replace a varied, balanced diet.",
+      "featured": true,
+      "status": "published",
+      "seoTitle": "",
+      "seoDescription": ""
+    },
+    {
+      "slug": "cjel-befit-jelly",
+      "name": "Cjel Befit – Jelly",
+      "partner": "cpc1hn",
+      "image": "https://athena-ds.com/wp-content/uploads/2025/02/049c6885-adb4-48ab-a91f-55219645cef1.jpg",
+      "price": "",
+      "sizes": [
+        "Jelly sticks"
+      ],
+      "tagline": "",
+      "description": "Weight-management jelly with Garcinia cambogia, glucomannan, L-carnitine and green tea extract – with no energy-producing sugar.",
+      "points": [
+        "Helps control appetite",
+        "Supports weight management"
+      ],
+      "warning": "Consult your doctor or pharmacist before use.",
+      "featured": false,
+      "status": "published",
+      "seoTitle": "",
+      "seoDescription": ""
+    },
+    {
+      "slug": "cjel-bone-jelly",
+      "name": "Cjel Bone – Jelly",
+      "partner": "cpc1hn",
+      "image": "https://athena-ds.com/wp-content/uploads/2025/02/38df577f-c4da-48ed-bc92-1e61b54dd34e.jpg",
+      "price": "",
+      "sizes": [
+        "Jelly sticks"
+      ],
+      "tagline": "",
+      "description": "Calcium hydroxyapatite (200 mg calcium) with vitamins D3, K2, B1, B6 and E, plus FOS and taurine to support strong bones.",
+      "points": [
+        "2 sticks per day",
+        "For pregnant women, older adults and anyone needing extra calcium"
+      ],
+      "warning": "Consult your doctor or pharmacist before use.",
+      "featured": false,
+      "status": "published",
+      "seoTitle": "",
+      "seoDescription": ""
+    },
+    {
+      "slug": "cjel-calci-d3k2",
+      "name": "Cjel Calci D3K2",
+      "partner": "cpc1hn",
+      "image": "https://athena-ds.com/wp-content/uploads/2023/12/d9efa019-50da-46cb-b2d6-b046c2d4a30f.jpg",
+      "price": "",
+      "sizes": [
+        "Kids jelly"
+      ],
+      "tagline": "",
+      "description": "Calcium, vitamin D3 and vitamin K2 for children, supporting bone and tooth development and healthy height growth.",
+      "points": [
+        "Bone and teeth development",
+        "Healthy growth"
+      ],
+      "warning": "Consult your doctor or pharmacist before use.",
+      "featured": true,
+      "status": "published",
+      "seoTitle": "",
+      "seoDescription": ""
+    },
+    {
+      "slug": "cjel-iron-jelly",
+      "name": "Cjel Iron – Jelly",
+      "partner": "cpc1hn",
+      "image": "https://athena-ds.com/wp-content/uploads/2025/02/4922ff74-c395-4b8a-85ad-1434c6029366.jpg",
+      "price": "",
+      "sizes": [
+        "Jelly sticks"
+      ],
+      "tagline": "",
+      "description": "Iron with folic acid and vitamin B12 to support blood formation, plus calcium, D3, K2 and B vitamins.",
+      "points": [
+        "Supports healthy blood formation",
+        "Helps with iron-deficiency anaemia"
+      ],
+      "warning": "Consult your doctor or pharmacist before use.",
+      "featured": false,
+      "status": "published",
+      "seoTitle": "",
+      "seoDescription": ""
+    },
+    {
+      "slug": "newborn-d3k2-drops",
+      "name": "Newborn D3K2 Drops",
+      "partner": "cpc1hn",
+      "image": "https://athena-ds.com/wp-content/uploads/2023/12/1640252135Newborn-D3K2.jpg",
+      "price": "",
+      "sizes": [
+        "Oral drops"
+      ],
+      "tagline": "",
+      "description": "Vitamin D3 and K2 (MK7) drops for infants and children under 3, aiding calcium absorption for healthy bones and teeth.",
+      "points": [
+        "Supports bone and teeth growth",
+        "For limited sun exposure"
+      ],
+      "warning": "Consult a doctor or pharmacist before use. Do not mix with warm milk or give during meals.",
+      "featured": false,
+      "status": "published",
+      "seoTitle": "",
+      "seoDescription": ""
+    },
+    {
+      "slug": "nexferrous-40",
+      "name": "NexFerrous® 40",
+      "partner": "polypharma",
+      "image": "https://athena-ds.com/wp-content/uploads/2023/03/ferrous2.jpg",
+      "price": "",
+      "sizes": [
+        "Vegetarian capsules"
+      ],
+      "tagline": "",
+      "description": "Polysaccharide iron complex (40 mg elemental iron) for treating and preventing iron-deficiency anaemia – gentler on the stomach than ferrous salts.",
+      "points": [
+        "Supports red blood cell formation",
+        "1–2 capsules daily as directed by a physician"
+      ],
+      "warning": "Use as directed by your physician.",
+      "featured": true,
+      "status": "published",
+      "seoTitle": "",
+      "seoDescription": ""
+    },
+    {
+      "slug": "rena-vite",
+      "name": "Rena-vite®",
+      "partner": "polypharma",
+      "image": "https://athena-ds.com/wp-content/uploads/2023/03/rena1.jpg",
+      "price": "",
+      "sizes": [
+        "Tablets"
+      ],
+      "tagline": "",
+      "description": "B-complex and vitamin C formulated for people with chronic kidney disease or on dialysis, replacing vitamins lost during treatment.",
+      "points": [
+        "One tablet daily or as prescribed",
+        "Take after dialysis on treatment days"
+      ],
+      "warning": "Use as directed by your physician.",
+      "featured": true,
+      "status": "published",
+      "seoTitle": "",
+      "seoDescription": ""
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin · Athena Drug Store</title>
+<link rel="icon" href="/img/icon-32.png">
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+<div id="login" class="login" hidden>
+  <form class="login-box" id="loginForm">
+    <img src="/img/icon-192.png" alt="" width="72" height="72">
+    <h1>Athena Admin</h1>
+    <p>Sign in to manage your website</p>
+    <input type="password" id="pw" placeholder="Admin password" autocomplete="current-password" required>
+    <button class="btn" type="submit">Sign in</button>
+    <p class="err" id="loginErr"></p>
+  </form>
+</div>
+
+<div id="app" class="app" hidden>
+  <aside class="side" id="side">
+    <div class="brand"><img src="/img/icon-192.png" alt=""><div><b>Athena</b><small>Drug Store CMS</small></div></div>
+    <nav id="nav"></nav>
+    <div class="side-foot"><a href="/" target="_blank" rel="noopener">↗ View website</a><button class="link" id="logout">Log out</button></div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <button class="menu" id="menuBtn" aria-label="Menu">☰</button>
+      <h2 id="viewTitle">Dashboard</h2>
+      <div class="top-actions"><span class="dirty" id="dirty" hidden>● Unsaved changes</span><button class="btn" id="saveBtn" disabled>Save changes</button></div>
+    </header>
+    <section class="view" id="view"></section>
+  </div>
+</div>
+
+<div class="modal" id="modal"><div class="modal-box"><div class="modal-head"><h3 id="modalTitle"></h3><button class="x" id="modalX">×</button></div><div id="modalBody"></div></div></div>
+<div class="toast" id="toast"></div>
+<script src="/admin/admin.js"></script>
+</body>
+</html>

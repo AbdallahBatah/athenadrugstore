@@ -1,0 +1,13 @@
+{
+  "name": "athena-drug-store",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Athena Drug Store (ADS) – interactive website with built-in CMS & admin panel. Zero dependencies.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": { "node": ">=18" },
+  "license": "UNLICENSED"
+}
