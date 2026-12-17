@@ -48,10 +48,39 @@ Also download **Admin → Backup & History → Download backup** after each edit
 
 Old WordPress URLs are kept, so existing Google rankings carry over. Common old paths (for example `/about-us/`) are 301-redirected.
 
+## Online store
+
+Each product is either **for sale** or **display only**, and you switch it per product in the admin.
+
+**For-sale products** have:
+- A price.
+- Optional options, each with its own price (for example `100 ml | 6.250`).
+- An in-stock switch.
+- An **Add to cart** button on the cards and in quick view, plus **Add to cart** and **Buy now** on the product page.
+
+**Display-only products** show **Read more** and a WhatsApp enquiry instead.
+
+**The purchase flow:**
+1. The cart is a slide-in drawer, with a counter in the header and quantities and options that can be edited.
+2. On `/checkout/`, the customer enters their details and delivery area, chooses Cash on delivery or CliQ, and sees the order summary.
+3. A confirmation page follows, at a private link (`/order/ADS-1001/?k=…`), with a "Send order to WhatsApp" button.
+4. Prices, stock and delivery fees are **always recalculated on the server**, so a customer can't change them.
+
+**Delivery and payments** are set in **Admin → Store & Delivery**: areas and fees, the free-delivery threshold, the minimum order, CliQ details and an optional webhook for new-order alerts.
+
+> The delivery fees and CliQ alias in the seed content are placeholders. Set the real values before launch.
+
 ## Admin panel (`/admin`)
 
-- **Dashboard**: shows stats, unread messages and quick actions.
-- **Products**: add, edit, duplicate, delete and reorder products. Each product has its price, sizes, description, key points, a warning, an image, draft or live status, a "Customer favourites" toggle and its own SEO title and description, with a Google preview.
+- **Dashboard**: shows new orders, the value of open orders, delivered revenue, messages and quick actions.
+- **Orders**:
+  - Filter orders by status (New → Confirmed → Preparing → Out for delivery → Delivered / Cancelled).
+  - Search orders and open the full order details.
+  - Contact the customer on WhatsApp or by phone, add internal notes and view the status history.
+  - Print an invoice or delivery note and export orders as CSV.
+  - The customer's order page always shows the current status.
+- **Store & Delivery**: online ordering on/off, currency, delivery areas and fees, free delivery, minimum order, payment methods and the order webhook.
+- **Products**: add, edit, duplicate, delete and reorder products. Each product has a for-sale or display-only setting, a price, priced options, stock status, sizes, a description, key points, a warning, an image (fill or fit), draft or live status, a "Customer favourites" toggle and its own SEO title and description, with a Google preview.
 - **Partners & Brands**: edit each partner's logo, country, description and SEO for its category page.
 - **Product Images**:
   - **Download all product images (ZIP)**: one ZIP with every product image and partner logo, named by slug.

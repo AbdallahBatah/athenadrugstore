@@ -6,6 +6,10 @@ const h = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const slugify = s => String(s).toLowerCase().normalize('NFKD').replace(/[®™]/g, '').replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
 const clone = o => JSON.parse(JSON.stringify(o));
+const money = n => `${(S.content && S.content.settings.store && S.content.settings.store.currency) || 'JOD'} ${Number(n || 0).toFixed(3)}`;
+const STATUSES = [['new', 'New', '#C31D37'], ['confirmed', 'Confirmed', '#1356A0'], ['preparing', 'Preparing', '#7a4cc2'], ['shipped', 'Out for delivery', '#c47a00'], ['delivered', 'Delivered', '#1d8a4a'], ['cancelled', 'Cancelled', '#7d8ea3']];
+const stBadge = st => { const x = STATUSES.find(s => s[0] === st) || [st, st, '#7d8ea3']; return h('span', { class: 'badge', style: `background:${x[2]}1a;color:${x[2]}` }, x[1]); };
+const sellableA = p => S.content.settings.store.enabled !== false && p.purchasable && p.inStock !== false && ((p.variants || []).filter(v => v.name).length ? p.variants.some(v => Number(v.price) > 0) : Number(p.priceValue) > 0);
 
 /* ---------- API ---------- */
 async function api(path, opts = {}) {
@@ -47,18 +51,19 @@ document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.ke
 /* ---------- navigation ---------- */
 const VIEWS = [
   ['Overview', [['dashboard', 'Dashboard']]],
+  ['Sales', [['orders', 'Orders']]],
   ['Catalogue', [['products', 'Products'], ['partners', 'Partners & Brands'], ['images', 'Product Images']]],
   ['Website', [['sections', 'Page Content'], ['media', 'Media Library']]],
   ['SEO', [['seo', 'SEO & Tracking'], ['seofiles', 'Sitemap · Robots · llms.txt']]],
   ['Inbox', [['messages', 'Messages'], ['subscribers', 'Subscribers']]],
-  ['System', [['settings', 'Settings'], ['backup', 'Backup & History']]]
+  ['System', [['store', 'Store & Delivery'], ['settings', 'Settings'], ['backup', 'Backup & History']]]
 ];
 function renderNav() {
   const nav = $('#nav'); nav.innerHTML = '';
   VIEWS.forEach(([grp, items]) => {
     nav.append(h('div', { class: 'grp' }, grp));
     items.forEach(([k, label]) => {
-      const badge = k === 'messages' && S.stats.unread ? h('i', {}, S.stats.unread) : k === 'products' ? h('i', {}, S.content.products.length) : null;
+      const badge = k === 'messages' && S.stats.unread ? h('i', {}, S.stats.unread) : k === 'orders' && S.stats.newOrders ? h('i', { style: 'background:#C31D37;color:#fff' }, S.stats.newOrders) : k === 'products' ? h('i', {}, S.content.products.length) : null;
       nav.append(h('a', { href: '#' + k, class: S.view === k ? 'on' : '' }, label, badge));
     });
   });
@@ -177,6 +182,11 @@ R.dashboard = guard(async v => {
   S.stats = await api('stats'); renderNav();
   const st = S.stats;
   v.append(h('div', { class: 'stats' },
+    h('a', { class: 'stat', href: '#orders', style: 'text-decoration:none' }, h('b', { style: st.newOrders ? 'color:#C31D37' : '' }, st.newOrders), h('span', {}, `New orders (${st.orders} total)`)),
+    h('div', { class: 'stat' }, h('b', {}, money(st.pipeline)), h('span', {}, 'Open orders value')),
+    h('div', { class: 'stat' }, h('b', {}, money(st.revenue)), h('span', {}, 'Delivered revenue')),
+    h('div', { class: 'stat' }, h('b', {}, `${st.forSale}/${st.published}`), h('span', {}, 'Products for sale / live'))),
+    h('div', { class: 'stats' },
     h('div', { class: 'stat' }, h('b', {}, st.published), h('span', {}, 'Published products')),
     h('div', { class: 'stat' }, h('b', {}, st.partners), h('span', {}, 'Partners')),
     h('div', { class: 'stat' }, h('b', {}, st.unread), h('span', {}, `Unread messages (${st.messages} total)`)),
@@ -205,8 +215,8 @@ R.products = v => {
         h('td', {}, h('img', { class: 'th', src: p.image, alt: '', loading: 'lazy' })),
         h('td', { style: 'cursor:pointer', onclick: () => R.editProduct(i) }, h('b', {}, p.name), h('div', { class: 'hint' }, '/product/' + p.slug + '/')),
         h('td', { class: 'hide-m' }, (c.partners.find(x => x.slug === p.partner) || {}).name || p.partner),
-        h('td', { class: 'hide-m' }, p.price || '—'),
-        h('td', {}, h('span', { class: 'badge ' + (p.status === 'draft' ? 'draft' : '') }, p.status === 'draft' ? 'Draft' : 'Live')),
+        h('td', { class: 'hide-m' }, Number(p.priceValue) > 0 || (p.variants || []).length ? (p.variants || []).length ? `${p.variants.length} options` : money(p.priceValue) : '—'),
+        h('td', {}, h('span', { class: 'badge ' + (p.status === 'draft' ? 'draft' : '') }, p.status === 'draft' ? 'Draft' : 'Live'), ' ', sellableA(p) ? h('span', { class: 'badge', style: 'background:#e4f6ec;color:#1d8a4a' }, '🛒 For sale') : h('span', { class: 'badge', style: 'background:#f1f4f8;color:#7d8ea3' }, p.purchasable && p.inStock === false ? 'Out of stock' : 'Display only')),
         h('td', { class: 'hide-m' }, fav),
         h('td', {}, h('div', { class: 'acts' },
           i > 0 ? h('button', { class: 'btn sm soft', title: 'Move up', onclick: () => { [c.products[i - 1], c.products[i]] = [c.products[i], c.products[i - 1]]; markDirty(); draw(); } }, '↑') : null,
@@ -224,9 +234,28 @@ R.products = v => {
     h('p', { class: 'hint', style: 'margin-top:10px' }, 'Tick “Fav.” to show a product in the “Customer favourites” carousel. Remember to press Save changes.')));
   draw();
 };
+function saleCard(p) {
+  const box = h('div', { class: 'card' });
+  const draw = () => {
+    box.innerHTML = '';
+    const buy = h('input', { type: 'checkbox', checked: !!p.purchasable, onchange: () => { p.purchasable = buy.checked; markDirty(); draw(); } });
+    const stock = h('input', { type: 'checkbox', checked: p.inStock !== false, onchange: () => { p.inStock = stock.checked; markDirty(); } });
+    const price = h('input', { type: 'number', min: 0, step: '0.001', value: p.priceValue || '', placeholder: '0.000', oninput: () => { p.priceValue = Number(price.value) || 0; markDirty(); }, onchange: () => draw() });
+    const vtxt = h('textarea', { rows: 3, placeholder: '60 ml | 4.500\n100 ml | 6.250' }); vtxt.value = (p.variants || []).map(v => `${v.name} | ${v.price}`).join('\n');
+    vtxt.addEventListener('change', () => draw());
+    vtxt.addEventListener('input', () => { p.variants = vtxt.value.split('\n').map(l => l.split('|')).filter(a => a[0] && a[0].trim()).map(a => ({ name: a[0].trim(), price: Number(String(a[1] || '').replace(/[^0-9.]/g, '')) || 0 })); markDirty(); });
+    box.append(h('h3', {}, 'Selling', sellableA(p) ? h('span', { class: 'badge', style: 'background:#e4f6ec;color:#1d8a4a' }, '🛒 Customers can buy') : h('span', { class: 'badge', style: 'background:#f1f4f8;color:#7d8ea3' }, 'Display only')),
+      h('label', { class: 'check f' }, buy, 'Sell online – show “Add to cart”'),
+      h('p', { class: 'hint', style: 'margin:-6px 0 12px' }, 'Untick to show the product for information only, with a “Read more” button and WhatsApp enquiry.'),
+      h('div', { class: 'grid g2' }, field(`Price (${(S.content.settings.store || {}).currency || 'JOD'})`, price, 'Leave 0 for “Ask for price”'), h('div', {}, h('label', { class: 'check f', style: 'margin-top:28px' }, stock, 'In stock'))),
+      field('Options with their own price (optional)', vtxt, 'One per line: name | price  –  e.g. “100 ml | 6.250”. Customers choose one; overrides the single price.'),
+      p.purchasable && !sellableA(p) ? h('div', { class: 'note warn' }, 'Add a price (or options with prices) and tick “In stock” so customers can buy it.') : null);
+  };
+  draw(); return box;
+}
 R.editProduct = idx => {
   const c = S.content, isNew = idx == null;
-  const p = isNew ? { slug: '', name: '', partner: c.partners[0].slug, image: '', price: '', sizes: [], tagline: '', description: '', points: [], warning: '', featured: false, status: 'published', seoTitle: '', seoDescription: '' } : c.products[idx];
+  const p = isNew ? { slug: '', name: '', partner: c.partners[0].slug, image: '', priceValue: 0, purchasable: false, inStock: true, variants: [], imageFit: 'cover', sizes: [], tagline: '', description: '', points: [], warning: '', featured: false, status: 'published', seoTitle: '', seoDescription: '' } : c.products[idx];
   const v = $('#view'); v.innerHTML = ''; $('#viewTitle').textContent = isNew ? 'New product' : 'Edit · ' + p.name;
   let slugTouched = !isNew;
   const slugIn = text(p, 'slug', { placeholder: 'auto-generated-from-name', onInput: () => { slugTouched = true; } });
@@ -240,13 +269,15 @@ R.editProduct = idx => {
       h('div', {}, h('div', { class: 'card' }, h('h3', {}, 'Product details'),
         field('Product name *', nameIn), field('URL slug *', slugIn, 'Lowercase letters, numbers and dashes. Changing it changes the page address.'),
         h('div', { class: 'grid g2' }, field('Partner / brand', partnerSel), field('Status', statusSel)),
-        h('div', { class: 'grid g2' }, field('Price', text(p, 'price', { placeholder: 'e.g. JOD 2.500 – leave empty for “Ask for price”' })), field('Short tagline', text(p, 'tagline'))),
+        field('Short tagline', text(p, 'tagline')),
         field('Sizes / variants', lines(p, 'sizes'), 'One per line, e.g. 60 ml'),
         field('Description', text(p, 'description', { area: true, rows: 5 })),
         field('Key points / how to use', lines(p, 'points'), 'One per line'),
         field('Warning / safety note', text(p, 'warning', { area: true, rows: 2 })),
         h('label', { class: 'check f' }, fav, 'Show in “Customer favourites” carousel'))),
-      h('div', {}, h('div', { class: 'card' }, h('h3', {}, 'Product image'), imageField(p, 'image'), h('p', { class: 'hint', style: 'margin-top:10px' }, 'Square images on a white or transparent background look best (min. 800×800).')),
+      h('div', {}, saleCard(p), h('div', { class: 'card' }, h('h3', {}, 'Product image'), imageField(p, 'image'),
+          field('Image display', (() => { const sel = h('select', { onchange: () => { p.imageFit = sel.value; markDirty(); } }, h('option', { value: 'cover', selected: p.imageFit !== 'contain' }, 'Fill the frame (crop edges) – recommended'), h('option', { value: 'contain', selected: p.imageFit === 'contain' }, 'Show the whole image (white margins)')); return sel; })()),
+          h('p', { class: 'hint', style: 'margin-top:4px' }, 'Square photos (min. 800×800) fill the frames perfectly.')),
         h('div', { class: 'card' }, h('h3', {}, 'SEO for this product'), h('p', { class: 'hint', style: 'margin-bottom:10px' }, 'Leave empty to auto-generate from the name and description.'), seoBlock(p, 'seoTitle', 'seoDescription', '/product/' + (p.slug || 'new') + '/')))),
     h('div', { class: 'row' }, isNew ? h('button', { class: 'btn', onclick: () => {
       if (!p.name || !p.slug) return toast('Name and slug are required', true);
@@ -386,6 +417,85 @@ R.subscribers = guard(async v => {
   v.append(h('div', { class: 'card' }, h('h3', {}, `${list.length} subscribers`, h('button', { class: 'btn sm soft', onclick: () => download('athena-subscribers.csv', 'email,date\n' + list.map(s => `${s.email},${s.date}`).join('\n')) }, 'Export CSV')),
     list.length ? h('table', {}, h('tbody', {}, list.map(s => h('tr', {}, h('td', {}, s.email), h('td', { class: 'hide-m' }, new Date(s.date).toLocaleDateString()), h('td', {}, h('div', { class: 'acts' }, h('button', { class: 'btn sm danger', onclick: guard(async () => { if (!confirm('Remove ' + s.email + '?')) return; await api('subscribers?email=' + encodeURIComponent(s.email), { method: 'DELETE' }); go('subscribers'); }) }, 'Remove'))))))) : h('p', { class: 'empty' }, 'No subscribers yet')));
 });
+
+/* ----- orders ----- */
+R.orders = guard(async (v, openId) => {
+  const list = await api('orders');
+  S.stats.newOrders = list.filter(o => o.status === 'new').length; renderNav();
+  let f = 'all', q = '';
+  const tbody = h('tbody');
+  const draw = () => {
+    tbody.innerHTML = '';
+    list.filter(o => (f === 'all' || o.status === f) && (!q || (o.number + ' ' + o.customer.name + ' ' + o.customer.phone).toLowerCase().includes(q))).forEach(o => tbody.append(h('tr', { style: 'cursor:pointer', onclick: () => orderDetail(o, list, draw) },
+      h('td', {}, h('b', {}, o.number), h('div', { class: 'hint' }, new Date(o.date).toLocaleString())),
+      h('td', {}, o.customer.name, h('div', { class: 'hint' }, o.customer.phone)),
+      h('td', { class: 'hide-m' }, o.items.reduce((a, i) => a + i.qty, 0) + ' items', h('div', { class: 'hint' }, o.customer.zone)),
+      h('td', {}, h('b', {}, money(o.total)), h('div', { class: 'hint' }, o.payment === 'cliq' ? 'CliQ' : 'Cash on delivery')),
+      h('td', {}, stBadge(o.status)))));
+    if (!tbody.children.length) tbody.append(h('tr', {}, h('td', { colspan: 5, class: 'empty' }, list.length ? 'No orders match' : 'No orders yet. When customers check out, their orders appear here.')));
+  };
+  const tabs = h('div', { class: 'tabs' }, [['all', 'All']].concat(STATUSES).map(s => h('button', { class: s[0] === f ? 'on' : '', onclick: e => { f = s[0]; tabs.querySelectorAll('button').forEach(b => b.classList.remove('on')); e.target.classList.add('on'); draw(); } }, `${s[1]} (${s[0] === 'all' ? list.length : list.filter(o => o.status === s[0]).length})`)));
+  const search = h('input', { type: 'search', placeholder: 'Search order number, name or phone…', oninput: () => { q = search.value.toLowerCase(); draw(); } });
+  const csv = () => download('athena-orders.csv', [['Order', 'Date', 'Status', 'Name', 'Phone', 'Email', 'Area', 'Address', 'Payment', 'Items', 'Subtotal', 'Delivery', 'Total']].concat(list.map(o => [o.number, o.date, o.status, o.customer.name, o.customer.phone, o.customer.email, o.customer.zone, o.customer.address, o.payment, o.items.map(i => `${i.qty}x ${i.name}${i.variant ? ' (' + i.variant + ')' : ''}`).join('; '), o.subtotal, o.delivery, o.total])).map(r => r.map(x => `"${String(x == null ? '' : x).replace(/"/g, '""')}"`).join(',')).join('\n'));
+  v.append(tabs, h('div', { class: 'card' }, h('div', { class: 'row', style: 'margin-bottom:12px' }, h('div', { style: 'flex:1;min-width:220px' }, search), h('button', { class: 'btn soft', onclick: csv }, 'Export CSV'), h('button', { class: 'btn soft', onclick: () => go('orders') }, '↻ Refresh')),
+    h('div', { style: 'overflow:auto' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Order'), h('th', {}, 'Customer'), h('th', { class: 'hide-m' }, 'Items'), h('th', {}, 'Total'), h('th', {}, 'Status'))), tbody))));
+  draw();
+  if (openId) { const o = list.find(x => x.id === openId || x.number === openId); if (o) orderDetail(o, list, draw); }
+});
+function orderDetail(o, list, redraw) {
+  const c = o.customer;
+  const phoneIntl = c.phone.replace(/\D/g, '').replace(/^0/, '962');
+  const note = h('textarea', { rows: 3, placeholder: 'Internal note (only visible to admins)' }); note.value = o.adminNote || '';
+  const update = guard(async body => { const r = await api('orders', { method: 'PATCH', body: Object.assign({ id: o.id }, body) }); Object.assign(o, r.order); redraw(); S.stats.newOrders = list.filter(x => x.status === 'new').length; renderNav(); toast('Order updated ✓'); orderDetail(o, list, redraw); });
+  const waMsg = `Hello ${c.name.split(' ')[0]}, this is Athena Drug Store about your order ${o.number} (${money(o.total)}). `;
+  const body = h('div', {},
+    h('div', { class: 'row', style: 'margin-bottom:14px' }, stBadge(o.status), h('span', { class: 'hint' }, new Date(o.date).toLocaleString()), h('span', { class: 'spacer' }), h('a', { class: 'btn sm soft', href: `/order/${o.number}/?k=${o.key}`, target: '_blank' }, 'Customer page ↗'), h('button', { class: 'btn sm soft', onclick: () => printInvoice(o) }, '🖨 Invoice')),
+    h('div', { class: 'f' }, h('label', {}, 'Update status'), h('div', { class: 'row' }, STATUSES.map(s => h('button', { class: 'btn sm ' + (o.status === s[0] ? '' : 'soft'), onclick: () => o.status !== s[0] && update({ status: s[0] }) }, s[1])))),
+    h('div', { class: 'grid g2' },
+      h('div', { class: 'card', style: 'margin:0' }, h('h3', {}, 'Customer'), h('p', {}, h('b', {}, c.name)), h('p', {}, h('a', { href: 'tel:' + c.phone }, c.phone)), c.email ? h('p', {}, h('a', { href: 'mailto:' + c.email }, c.email)) : null, h('p', {}, `${c.zone} – ${c.address}`), c.notes ? h('p', { class: 'note', style: 'margin-top:8px' }, '“' + c.notes + '”') : null,
+        h('div', { class: 'row', style: 'margin-top:10px' }, h('a', { class: 'btn sm', target: '_blank', href: `https://wa.me/${phoneIntl}?text=${encodeURIComponent(waMsg)}` }, 'WhatsApp customer'), h('a', { class: 'btn sm soft', href: 'tel:' + c.phone }, 'Call'))),
+      h('div', { class: 'card', style: 'margin:0' }, h('h3', {}, 'Items'), o.items.map(i => h('div', { class: 'row', style: 'padding:6px 0;border-bottom:1px solid #E3EAF2;flex-wrap:nowrap' }, h('img', { src: i.image, style: 'width:44px;height:44px;object-fit:cover;border-radius:10px' }), h('div', { style: 'flex:1' }, h('b', {}, i.name), i.variant ? h('div', { class: 'hint' }, i.variant) : null, h('div', { class: 'hint' }, `${i.qty} × ${money(i.price)}`)), h('b', {}, money(i.total)))),
+        h('p', { class: 'row' }, 'Subtotal', h('span', { class: 'spacer' }), money(o.subtotal)), h('p', { class: 'row' }, 'Delivery', h('span', { class: 'spacer' }), o.delivery ? money(o.delivery) : 'Free'), h('p', { class: 'row', style: 'font-size:18px' }, h('b', {}, 'Total'), h('span', { class: 'spacer' }), h('b', {}, money(o.total))), h('p', { class: 'hint' }, 'Payment: ' + (o.payment === 'cliq' ? 'CliQ transfer' : 'Cash on delivery')))),
+    h('div', { class: 'f', style: 'margin-top:16px' }, h('label', {}, 'Internal note'), note, h('div', { class: 'row' }, h('button', { class: 'btn sm', onclick: () => update({ adminNote: note.value }) }, 'Save note'))),
+    h('details', {}, h('summary', { style: 'cursor:pointer;font-weight:800' }, 'Status history'), h('ul', { style: 'margin:8px 0 0 18px' }, (o.history || []).map(x => h('li', {}, `${(STATUSES.find(s => s[0] === x.status) || [0, x.status])[1]} – ${new Date(x.at).toLocaleString()}`)))),
+    h('div', { class: 'row', style: 'margin-top:16px' }, h('span', { class: 'spacer' }), h('button', { class: 'btn sm danger', onclick: guard(async () => { if (!confirm(`Delete order ${o.number}? This cannot be undone.`)) return; await api('orders?id=' + encodeURIComponent(o.id), { method: 'DELETE' }); closeModal(); go('orders'); }) }, 'Delete order')));
+  openModal(`Order ${o.number} · ${money(o.total)}`, body);
+}
+function printInvoice(o) {
+  const s = S.content.settings, w = window.open('', '_blank');
+  if (!w) return toast('Allow pop-ups to print the invoice', true);
+  const e = x => esc(x);
+  w.document.write(`<!DOCTYPE html><html><head><title>Invoice ${e(o.number)}</title><style>body{font-family:Arial,sans-serif;color:#0F2440;padding:40px;max-width:760px;margin:auto}h1{color:#1356A0;margin:0}table{width:100%;border-collapse:collapse;margin:24px 0}td,th{padding:10px;border-bottom:1px solid #ddd;text-align:left}th{background:#E8F5FD}.r{text-align:right}.top{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #1356A0;padding-bottom:16px}.tot td{font-weight:bold;font-size:18px}</style></head><body>
+  <div class="top"><div><h1>${e(s.siteName)}</h1><div>${e(s.address)} · ${e(s.phone)} · ${e(s.email)}</div></div><img src="/img/icon-192.png" width="70"></div>
+  <h2>Invoice / Delivery note ${e(o.number)}</h2><p>Date: ${new Date(o.date).toLocaleString()}<br>Customer: <b>${e(o.customer.name)}</b> · ${e(o.customer.phone)}<br>Address: ${e(o.customer.zone)} – ${e(o.customer.address)}<br>Payment: ${o.payment === 'cliq' ? 'CliQ transfer' : 'Cash on delivery'}</p>
+  <table><tr><th>Item</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Total</th></tr>${o.items.map(i => `<tr><td>${e(i.name)}${i.variant ? ' – ' + e(i.variant) : ''}</td><td class="r">${i.qty}</td><td class="r">${money(i.price)}</td><td class="r">${money(i.total)}</td></tr>`).join('')}
+  <tr><td colspan="3" class="r">Subtotal</td><td class="r">${money(o.subtotal)}</td></tr><tr><td colspan="3" class="r">Delivery</td><td class="r">${o.delivery ? money(o.delivery) : 'Free'}</td></tr><tr class="tot"><td colspan="3" class="r">Total</td><td class="r">${money(o.total)}</td></tr></table>
+  ${o.customer.notes ? `<p><b>Notes:</b> ${e(o.customer.notes)}</p>` : ''}<p style="margin-top:40px">Thank you for shopping with ${e(s.siteName)}.</p><script>onload=()=>print()<\/script></body></html>`);
+  w.document.close();
+}
+
+/* ----- store & delivery ----- */
+R.store = v => {
+  const st = S.content.settings.store;
+  const en = h('input', { type: 'checkbox', checked: st.enabled !== false, onchange: () => { st.enabled = en.checked; markDirty(); } });
+  const cod = h('input', { type: 'checkbox', checked: st.payments.cod !== false, onchange: () => { st.payments.cod = cod.checked; markDirty(); } });
+  const cliq = h('input', { type: 'checkbox', checked: !!st.payments.cliq, onchange: () => { st.payments.cliq = cliq.checked; markDirty(); } });
+  const num = (o, k) => { const i = h('input', { type: 'number', min: 0, step: '0.001', value: o[k] || 0, oninput: () => { o[k] = Number(i.value) || 0; markDirty(); } }); return i; };
+  const zones = h('fieldset', {}, h('legend', {}, 'Delivery areas & fees'));
+  const drawZ = () => {
+    zones.querySelectorAll('.zrow,.zadd').forEach(e => e.remove());
+    st.zones.forEach((z, i) => zones.append(h('div', { class: 'row zrow', style: 'margin-bottom:8px;flex-wrap:nowrap' }, h('div', { style: 'flex:2' }, text(z, 'name', { placeholder: 'Area name' })), h('div', { style: 'flex:1' }, num(z, 'fee')), h('button', { class: 'btn sm danger', onclick: () => { st.zones.splice(i, 1); markDirty(); drawZ(); } }, '×'))));
+    zones.append(h('button', { class: 'btn sm soft zadd', onclick: () => { st.zones.push({ name: '', fee: 0 }); markDirty(); drawZ(); } }, '+ Add area'));
+  };
+  drawZ();
+  v.append(
+    h('div', { class: 'card' }, h('h3', {}, 'Online store'), h('label', { class: 'check f' }, en, 'Accept online orders (cart & checkout)'), h('p', { class: 'hint' }, 'When off, all products become display-only and the cart is hidden.'),
+      h('div', { class: 'grid g3', style: 'margin-top:12px' }, field('Currency', text(st, 'currency')), field('Free delivery from (0 = never)', num(st, 'freeDeliveryOver')), field('Minimum order (0 = none)', num(st, 'minOrder')))),
+    h('div', { class: 'card' }, h('h3', {}, 'Delivery'), zones, field('Message shown after ordering', text(st, 'orderNote', { area: true, rows: 2 }))),
+    h('div', { class: 'card' }, h('h3', {}, 'Payment methods'), h('label', { class: 'check f' }, cod, 'Cash on delivery'), h('label', { class: 'check f' }, cliq, 'CliQ transfer'),
+      h('div', { class: 'grid g2' }, field('CliQ alias', text(st.payments, 'cliqAlias')), field('CliQ instructions', text(st.payments, 'cliqNote', { area: true, rows: 2 })))),
+    h('div', { class: 'card' }, h('h3', {}, 'Order notifications'), field('Webhook URL (optional)', text(st, 'notifyWebhook', { placeholder: 'https://hook.make.com/…' }), 'Every new order is POSTed here as JSON – connect Make, Zapier or n8n to get an email, Slack or WhatsApp alert. New orders also show as a red badge in this admin.')));
+};
 
 /* ----- settings ----- */
 R.settings = v => {

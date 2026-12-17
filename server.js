@@ -7,7 +7,7 @@ const path = require('path');
 const zlib = require('zlib');
 const crypto = require('crypto');
 const store = require('./lib/store');
-const { pages, esc, published } = require('./lib/render');
+const { pages, esc, published, sellable, money } = require('./lib/render');
 const images = require('./lib/images');
 
 store.init();
@@ -96,7 +96,7 @@ function autoSitemap() {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n` +
     urls.map(u => `  <url><loc>${esc(u.loc)}</loc><lastmod>${lm}</lastmod><priority>${u.p}</priority>${u.img ? `<image:image><image:loc>${esc(u.img)}</image:loc><image:title>${esc(u.title)}</image:title></image:image>` : ''}</url>`).join('\n') + '\n</urlset>\n';
 }
-const autoRobots = () => `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: ${siteBase()}/sitemap.xml\n`;
+const autoRobots = () => `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /checkout/\nDisallow: /order/\n\nSitemap: ${siteBase()}/sitemap.xml\n`;
 function autoLlms() {
   const c = store.getContent(), s = c.settings, base = siteBase();
   return `# ${s.siteName} (${s.shortName})\n\n> ${c.seo.pages.home.description}\n\n` +
@@ -123,6 +123,8 @@ function validateContent(c) {
     if (!p.slug || !/^[a-z0-9-]+$/.test(p.slug)) return `Product "${p.name}" needs a valid slug (a-z, 0-9, -)`;
     if (seen.has(p.slug)) return `Duplicate product slug "${p.slug}"`; seen.add(p.slug);
     if (!c.partners.find(x => x.slug === p.partner)) return `Product "${p.name}" has an unknown partner`;
+    if (p.priceValue != null && (isNaN(Number(p.priceValue)) || Number(p.priceValue) < 0)) return `Product "${p.name}" has an invalid price`;
+    if (p.variants && !Array.isArray(p.variants)) return `Product "${p.name}" variants must be a list`;
   }
   return null;
 }
@@ -146,7 +148,9 @@ async function adminApi(req, res, route, url) {
     case 'me': return sendJSON(req, res, 200, { ok: true, envPassword: !!process.env.ADMIN_PASSWORD, dataDir: store.DATA_DIR });
     case 'stats': {
       const msgs = store.get('messages');
-      return sendJSON(req, res, 200, { products: c.products.length, published: published(c).length, partners: c.partners.length, messages: msgs.length, unread: msgs.filter(x => !x.read).length, subscribers: store.get('subscribers').length, media: fs.readdirSync(store.DIRS.uploads).length, updatedAt: c.updatedAt });
+      const orders = store.get('orders');
+      const live = orders.filter(o => o.status !== 'cancelled');
+      return sendJSON(req, res, 200, { orders: orders.length, newOrders: orders.filter(o => o.status === 'new').length, revenue: live.reduce((a, o) => a + (o.status === 'delivered' ? o.total : 0), 0), pipeline: live.filter(o => o.status !== 'delivered').reduce((a, o) => a + o.total, 0), currency: (c.settings.store || {}).currency || 'JOD', products: c.products.length, forSale: c.products.filter(p => sellable(c, p) && p.status !== 'draft').length, published: published(c).length, partners: c.partners.length, messages: msgs.length, unread: msgs.filter(x => !x.read).length, subscribers: store.get('subscribers').length, media: fs.readdirSync(store.DIRS.uploads).length, updatedAt: c.updatedAt });
     }
     case 'content':
       if (m === 'GET') return sendJSON(req, res, 200, c);
@@ -203,6 +207,24 @@ async function adminApi(req, res, route, url) {
       if (m === 'DELETE') { store.set('messages', list.filter(x => x.id !== url.searchParams.get('id'))); return sendJSON(req, res, 200, { ok: true }); }
       break;
     }
+    case 'orders': {
+      let list = store.get('orders');
+      if (m === 'GET') return sendJSON(req, res, 200, list);
+      if (m === 'PATCH') {
+        const b = await readBody(req, 20e3);
+        const STAT = ['new', 'confirmed', 'preparing', 'shipped', 'delivered', 'cancelled'];
+        list = list.map(o => {
+          if (o.id !== b.id) return o;
+          const n = { ...o };
+          if (b.status && STAT.includes(b.status) && b.status !== o.status) { n.status = b.status; n.history = (o.history || []).concat([{ status: b.status, at: new Date().toISOString() }]); }
+          if (typeof b.adminNote === 'string') n.adminNote = b.adminNote.slice(0, 2000);
+          return n;
+        });
+        store.set('orders', list); return sendJSON(req, res, 200, { ok: true, order: list.find(o => o.id === b.id) });
+      }
+      if (m === 'DELETE') { store.set('orders', list.filter(o => o.id !== url.searchParams.get('id'))); return sendJSON(req, res, 200, { ok: true }); }
+      break;
+    }
     case 'subscribers': {
       const list = store.get('subscribers');
       if (m === 'GET') return sendJSON(req, res, 200, list);
@@ -220,7 +242,7 @@ async function adminApi(req, res, route, url) {
     }
     case 'backup': {
       const enc = dir => Object.fromEntries(fs.readdirSync(dir).filter(f => !f.startsWith('.')).map(f => [f, fs.readFileSync(path.join(dir, f)).toString('base64')]));
-      const data = { app: 'athena-drug-store', version: 1, createdAt: new Date().toISOString(), content: c, messages: store.get('messages'), subscribers: store.get('subscribers'), files: store.get('files'), uploads: enc(store.DIRS.uploads), rootFiles: enc(store.DIRS.root) };
+      const data = { app: 'athena-drug-store', version: 1, createdAt: new Date().toISOString(), content: c, messages: store.get('messages'), subscribers: store.get('subscribers'), orders: store.get('orders'), files: store.get('files'), uploads: enc(store.DIRS.uploads), rootFiles: enc(store.DIRS.root) };
       return send(req, res, 200, JSON.stringify(data), MIME['.json'], { 'Content-Disposition': `attachment; filename="athena-backup-${new Date().toISOString().slice(0, 10)}.json"`, 'Cache-Control': 'no-store' });
     }
     case 'export-images': {
@@ -241,6 +263,7 @@ async function adminApi(req, res, route, url) {
       store.saveContent(b.content);
       if (Array.isArray(b.messages)) store.set('messages', b.messages);
       if (Array.isArray(b.subscribers)) store.set('subscribers', b.subscribers);
+      if (Array.isArray(b.orders)) store.set('orders', b.orders);
       if (b.files) store.set('files', b.files);
       const dec = (dir, obj, allowed) => Object.entries(obj || {}).forEach(([n, d]) => { const name = path.basename(n); if (allowed.includes(path.extname(name).toLowerCase())) fs.writeFileSync(path.join(dir, name), Buffer.from(d, 'base64')); });
       dec(store.DIRS.uploads, b.uploads, IMG_EXT); dec(store.DIRS.root, b.rootFiles, ROOTFILE_EXT);
@@ -253,7 +276,7 @@ async function adminApi(req, res, route, url) {
 /* ---------- public API ---------- */
 async function publicApi(req, res, route) {
   if (req.method !== 'POST') return sendJSON(req, res, 405, { error: 'Method not allowed' });
-  if (limited(route + ':' + ipOf(req), 6, 10 * 60e3)) return sendJSON(req, res, 429, { error: 'Too many requests – please try again later.' });
+  if (limited(route + ':' + ipOf(req), route === 'order' ? 8 : 6, 10 * 60e3)) return sendJSON(req, res, 429, { error: 'Too many requests – please try again later or contact us on WhatsApp.' });
   const b = await readBody(req, 20e3);
   if (b.website) return sendJSON(req, res, 200, { ok: true }); // honeypot
   if (route === 'contact') {
@@ -263,6 +286,7 @@ async function publicApi(req, res, route) {
     const list = store.get('messages'); list.unshift(msg); store.set('messages', list.slice(0, 5000));
     return sendJSON(req, res, 200, { ok: true });
   }
+  if (route === 'order') return createOrder(req, res, b);
   if (route === 'subscribe') {
     const email = String(b.email || '').trim().toLowerCase().slice(0, 160);
     if (!isEmail(email)) return sendJSON(req, res, 400, { error: 'Please enter a valid email.' });
@@ -271,6 +295,46 @@ async function publicApi(req, res, route) {
     return sendJSON(req, res, 200, { ok: true });
   }
   return sendJSON(req, res, 404, { error: 'Not found' });
+}
+
+/* ---------- orders ---------- */
+async function createOrder(req, res, b) {
+  const c = store.getContent(), st = c.settings.store || {};
+  if (st.enabled === false) return sendJSON(req, res, 400, { error: 'Online ordering is currently paused. Please contact us on WhatsApp.' });
+  const clip = (v, n) => String(v || '').trim().slice(0, n);
+  const cu = b.customer || {};
+  const customer = { name: clip(cu.name, 120), phone: clip(cu.phone, 30), email: clip(cu.email, 160), zone: clip(cu.zone, 80), address: clip(cu.address, 500), notes: clip(cu.notes, 600) };
+  if (!customer.name || customer.phone.replace(/\D/g, '').length < 7 || !customer.address) return sendJSON(req, res, 400, { error: 'Please add your name, a valid mobile number and your address.' });
+  if (customer.email && !isEmail(customer.email)) return sendJSON(req, res, 400, { error: 'Please check your email address.' });
+  const zone = (st.zones || []).find(z => z.name === customer.zone);
+  if (!zone) return sendJSON(req, res, 400, { error: 'Please choose your city / area.' });
+  const pay = st.payments || {};
+  const payment = b.payment === 'cliq' && pay.cliq ? 'cliq' : (pay.cod !== false ? 'cod' : (pay.cliq ? 'cliq' : null));
+  if (!payment) return sendJSON(req, res, 400, { error: 'No payment method is available.' });
+  if (!Array.isArray(b.items) || !b.items.length) return sendJSON(req, res, 400, { error: 'Your cart is empty.' });
+  const items = [];
+  for (const it of b.items.slice(0, 50)) {
+    const p = c.products.find(x => x.slug === it.slug && x.status !== 'draft');
+    if (!p || !sellable(c, p)) return sendJSON(req, res, 400, { error: `${p ? p.name : 'A product'} is no longer available online. Please remove it from your cart.` });
+    let price = Number(p.priceValue) || 0, variant = '';
+    const vs = (p.variants || []).filter(v => v.name);
+    if (vs.length) { const v = vs.find(x => x.name === it.variant) || (vs.length === 1 ? vs[0] : null); if (!v) return sendJSON(req, res, 400, { error: `Please choose an option for ${p.name}.` }); price = Number(v.price) || 0; variant = v.name; }
+    if (!(price > 0)) return sendJSON(req, res, 400, { error: `${p.name} has no price yet.` });
+    const qty = Math.max(1, Math.min(20, parseInt(it.qty, 10) || 1));
+    const ex = items.find(x => x.slug === p.slug && x.variant === variant);
+    if (ex) { ex.qty = Math.min(20, ex.qty + qty); ex.total = +(ex.qty * ex.price).toFixed(3); continue; }
+    items.push({ slug: p.slug, name: p.name, variant, price, qty, total: +(price * qty).toFixed(3), image: p.image });
+  }
+  const subtotal = +items.reduce((a, x) => a + x.total, 0).toFixed(3);
+  if (st.minOrder && subtotal < Number(st.minOrder)) return sendJSON(req, res, 400, { error: `The minimum order is ${money(c, st.minOrder)}.` });
+  const delivery = st.freeDeliveryOver && subtotal >= Number(st.freeDeliveryOver) ? 0 : (Number(zone.fee) || 0);
+  const list = store.get('orders');
+  const next = list.reduce((a, o) => Math.max(a, parseInt(String(o.number).replace(/\D/g, ''), 10) || 0), 1000) + 1;
+  const order = { id: crypto.randomUUID(), number: 'ADS-' + next, key: crypto.randomBytes(9).toString('base64url'), date: new Date().toISOString(), status: 'new',
+    customer, payment, items, subtotal, delivery, total: +(subtotal + delivery).toFixed(3), currency: st.currency || 'JOD', adminNote: '', history: [{ status: 'new', at: new Date().toISOString() }] };
+  list.unshift(order); store.set('orders', list);
+  if (st.notifyWebhook && /^https:\/\//.test(st.notifyWebhook)) fetch(st.notifyWebhook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: 'order.created', order, adminUrl: siteBase() + '/admin/#orders' }), signal: AbortSignal.timeout(8000) }).catch(e => console.error('Order webhook failed:', e.message));
+  return sendJSON(req, res, 200, { ok: true, number: order.number, url: `/order/${order.number}/?k=${order.key}` });
 }
 
 function notFound(req, res) { send(req, res, 404, pages.notFound(store.getContent(), ver())); }
@@ -314,6 +378,8 @@ const server = http.createServer(async (req, res) => {
     else if (p === '/brands-of-athena-drug-store/') html = pages.partners(c, v);
     else if (p === '/products-of-athena-drug-store/' || /^\/products-of-athena-drug-store\/page\/\d+\/$/.test(p)) html = pages.products(c, v);
     else if (p === '/contact-us/') html = pages.contact(c, v);
+    else if (p === '/checkout/' || p === '/cart/') html = pages.checkout(c, v);
+    else if ((mm = p.match(/^\/order\/(ADS-\d+)\/$/))) { const o = store.get('orders').find(x => x.number === mm[1] && x.key === url.searchParams.get('k')); html = o ? pages.order(c, v, o) : null; }
     else if ((mm = p.match(/^\/product-category\/([\w-]+)\/$/))) html = mm[1] === 'all-products' ? pages.products(c, v) : pages.products(c, v, mm[1]);
     else if ((mm = p.match(/^\/product\/([\w-]+)\/$/))) html = pages.product(c, v, mm[1]);
     if (!html) return notFound(req, res);

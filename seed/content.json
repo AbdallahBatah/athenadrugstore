@@ -26,6 +26,38 @@
     "designedBy": {
       "label": "Designed by Abdallah Battah",
       "url": "https://abdallahbattah.com"
+    },
+    "store": {
+      "enabled": true,
+      "currency": "JOD",
+      "minOrder": 0,
+      "freeDeliveryOver": 30,
+      "zones": [
+        {
+          "name": "Amman",
+          "fee": 2
+        },
+        {
+          "name": "Zarqa & Russeifa",
+          "fee": 3
+        },
+        {
+          "name": "Irbid",
+          "fee": 4
+        },
+        {
+          "name": "Other governorates",
+          "fee": 5
+        }
+      ],
+      "payments": {
+        "cod": true,
+        "cliq": true,
+        "cliqAlias": "ATHENADS",
+        "cliqNote": "Send the total by CliQ to our alias and share the receipt on WhatsApp."
+      },
+      "orderNote": "Our team confirms every order by phone or WhatsApp before delivery.",
+      "notifyWebhook": ""
     }
   },
   "seo": {
@@ -265,7 +297,6 @@
       "name": "Cold Therapy Biofrost Relief",
       "partner": "biofrost",
       "image": "https://athena-ds.com/wp-content/uploads/2025/02/relief-biofrost-web-500x500-1.jpg",
-      "price": "",
       "sizes": [
         "60 ml",
         "100 ml",
@@ -283,14 +314,18 @@
       "featured": true,
       "status": "published",
       "seoTitle": "",
-      "seoDescription": ""
+      "seoDescription": "",
+      "priceValue": 0,
+      "purchasable": false,
+      "inStock": true,
+      "variants": [],
+      "imageFit": "cover"
     },
     {
       "slug": "cold-therapy-biofrost-relief-roll-on-75ml",
       "name": "Cold Therapy Biofrost – Relief (Roll-On 75ml)",
       "partner": "biofrost",
       "image": "https://athena-ds.com/wp-content/uploads/2025/02/relief-roll-on-75ml-500x500-1.jpg",
-      "price": "",
       "sizes": [
         "75 ml Roll-On"
       ],
@@ -305,14 +340,18 @@
       "featured": false,
       "status": "published",
       "seoTitle": "",
-      "seoDescription": ""
+      "seoDescription": "",
+      "priceValue": 0,
+      "purchasable": false,
+      "inStock": true,
+      "variants": [],
+      "imageFit": "cover"
     },
     {
       "slug": "biofrost-active-cold-heat-therapy",
       "name": "Biofrost Active – Cold Heat Therapy",
       "partner": "biofrost",
       "image": "https://athena-ds.com/wp-content/uploads/2025/02/active-biofrost-web-1-500x500-1.jpg",
-      "price": "",
       "sizes": [
         "60 ml",
         "100 ml",
@@ -330,14 +369,18 @@
       "featured": true,
       "status": "published",
       "seoTitle": "",
-      "seoDescription": ""
+      "seoDescription": "",
+      "priceValue": 0,
+      "purchasable": false,
+      "inStock": true,
+      "variants": [],
+      "imageFit": "cover"
     },
     {
       "slug": "biofrost-active-roll-on",
       "name": "Biofrost – Active Roll-On",
       "partner": "biofrost",
       "image": "https://athena-ds.com/wp-content/uploads/2025/02/active-roll-on-75-500x500-1.jpg",
-      "price": "",
       "sizes": [
         "75 ml Roll-On"
       ],
@@ -352,14 +395,18 @@
       "featured": false,
       "status": "published",
       "seoTitle": "",
-      "seoDescription": ""
+      "seoDescription": "",
+      "priceValue": 0,
+      "purchasable": false,
+      "inStock": true,
+      "variants": [],
+      "imageFit": "cover"
     },
     {
       "slug": "eace-energy-gum",
       "name": "EACE Energy Gum",
       "partner": "eacegum",
       "image": "/img/eace-energy-boost-pack.jpg",
-      "price": "JOD 2.500",
       "sizes": [
         "12 PK",
         "Ice Mint"
@@ -374,14 +421,18 @@
       "featured": true,
       "status": "published",
       "seoTitle": "",
-      "seoDescription": ""
+      "seoDescription": "",
+      "priceValue": 2.5,
+      "purchasable": true,
+      "inStock": true,
+      "variants": [],
+      "imageFit": "cover"
     },
     {
       "slug": "white-smile-12-pk",
       "name": "WHITE SMILE – 12 PK",
       "partner": "eacegum",
       "image": "https://athena-ds.com/wp-content/uploads/2023/03/whith.jpg",
-      "price": "",
       "sizes": [
         "12 PK",
         "Menthol Mint"
@@ -397,14 +448,18 @@
       "featured": true,
       "status": "published",
       "seoTitle": "",
-      "seoDescription": ""
+      "seoDescription": "",
+      "priceValue": 0,
+      "purchasable": false,
+      "inStock": true,
+      "variants": [],
+      "imageFit": "cover"
     },
     {
       "slug": "healthy-teeth-12-pk",
       "name": "HEALTHY TEETH – 12 PK",
       "partner": "eacegum",
       "image": "https://athena-ds.com/wp-content/uploads/2023/03/health.jpg",
-      "price": "",
       "sizes": [
         "12 PK",
         "Sugar-free"
@@ -419,14 +474,18 @@
       "featured": false,
       "status": "published",
       "seoTitle": "",
-      "seoDescription": ""
+      "seoDescription": "",
+      "priceValue": 0,
+      "purchasable": false,
+      "inStock": true,
+      "variants": [],
+      "imageFit": "cover"
     },
     {
       "slug": "immunity-boost-eacegum",
       "name": "IMMUNITY BOOST Eacegum",
       "partner": "eacegum",
       "image": "https://athena-ds.com/wp-content/uploads/2025/02/EACEGUMIMMUNITYBOOSTKATALOGPICTURE2.webp",
-      "price": "",
       "sizes": [
         "12 PK",
         "Lemon & Ginger"
@@ -441,14 +500,18 @@
       "featured": true,
       "status": "published",
       "seoTitle": "",
-      "seoDescription": ""
+      "seoDescription": "",
+      "priceValue": 0,
+      "purchasable": false,
+      "inStock": true,
+      "variants": [],
+      "imageFit": "cover"
     },
     {
       "slug": "vitamin-boost-12-pk",
       "name": "VITAMIN BOOST – 12 PK",
       "partner": "eacegum",
       "image": "https://athena-ds.com/wp-content/uploads/2023/03/vitamin.jpg",
-      "price": "",
       "sizes": [
         "12 PK",
         "Mint"
@@ -463,14 +526,18 @@
       "featured": true,
       "status": "published",
       "seoTitle": "",
-      "seoDescription": ""
+      "seoDescription": "",
+      "priceValue": 0,
+      "purchasable": false,
+      "inStock": true,
+      "variants": [],
+      "imageFit": "cover"
     },
     {
       "slug": "cjel-beauty",
       "name": "Cjel Beauty",
       "partner": "cpc1hn",
       "image": "https://athena-ds.com/wp-content/uploads/2023/12/9485a5c1-45ca-41f0-92b1-cecbbd8ecc99-600x645.jpg",
-      "price": "",
       "sizes": [
         "Jelly sachets"
       ],
@@ -486,14 +553,18 @@
       "featured": true,
       "status": "published",
       "seoTitle": "",
-      "seoDescription": ""
+      "seoDescription": "",
+      "priceValue": 0,
+      "purchasable": false,
+      "inStock": true,
+      "variants": [],
+      "imageFit": "cover"
     },
     {
       "slug": "cjel-befit-jelly",
       "name": "Cjel Befit – Jelly",
       "partner": "cpc1hn",
       "image": "https://athena-ds.com/wp-content/uploads/2025/02/049c6885-adb4-48ab-a91f-55219645cef1.jpg",
-      "price": "",
       "sizes": [
         "Jelly sticks"
       ],
@@ -507,14 +578,18 @@
       "featured": false,
       "status": "published",
       "seoTitle": "",
-      "seoDescription": ""
+      "seoDescription": "",
+      "priceValue": 0,
+      "purchasable": false,
+      "inStock": true,
+      "variants": [],
+      "imageFit": "cover"
     },
     {
       "slug": "cjel-bone-jelly",
       "name": "Cjel Bone – Jelly",
       "partner": "cpc1hn",
       "image": "https://athena-ds.com/wp-content/uploads/2025/02/38df577f-c4da-48ed-bc92-1e61b54dd34e.jpg",
-      "price": "",
       "sizes": [
         "Jelly sticks"
       ],
@@ -528,14 +603,18 @@
       "featured": false,
       "status": "published",
       "seoTitle": "",
-      "seoDescription": ""
+      "seoDescription": "",
+      "priceValue": 0,
+      "purchasable": false,
+      "inStock": true,
+      "variants": [],
+      "imageFit": "cover"
     },
     {
       "slug": "cjel-calci-d3k2",
       "name": "Cjel Calci D3K2",
       "partner": "cpc1hn",
       "image": "https://athena-ds.com/wp-content/uploads/2023/12/d9efa019-50da-46cb-b2d6-b046c2d4a30f.jpg",
-      "price": "",
       "sizes": [
         "Kids jelly"
       ],
@@ -549,14 +628,18 @@
       "featured": true,
       "status": "published",
       "seoTitle": "",
-      "seoDescription": ""
+      "seoDescription": "",
+      "priceValue": 0,
+      "purchasable": false,
+      "inStock": true,
+      "variants": [],
+      "imageFit": "cover"
     },
     {
       "slug": "cjel-iron-jelly",
       "name": "Cjel Iron – Jelly",
       "partner": "cpc1hn",
       "image": "https://athena-ds.com/wp-content/uploads/2025/02/4922ff74-c395-4b8a-85ad-1434c6029366.jpg",
-      "price": "",
       "sizes": [
         "Jelly sticks"
       ],
@@ -570,14 +653,18 @@
       "featured": false,
       "status": "published",
       "seoTitle": "",
-      "seoDescription": ""
+      "seoDescription": "",
+      "priceValue": 0,
+      "purchasable": false,
+      "inStock": true,
+      "variants": [],
+      "imageFit": "cover"
     },
     {
       "slug": "newborn-d3k2-drops",
       "name": "Newborn D3K2 Drops",
       "partner": "cpc1hn",
       "image": "https://athena-ds.com/wp-content/uploads/2023/12/1640252135Newborn-D3K2.jpg",
-      "price": "",
       "sizes": [
         "Oral drops"
       ],
@@ -591,14 +678,18 @@
       "featured": false,
       "status": "published",
       "seoTitle": "",
-      "seoDescription": ""
+      "seoDescription": "",
+      "priceValue": 0,
+      "purchasable": false,
+      "inStock": true,
+      "variants": [],
+      "imageFit": "cover"
     },
     {
       "slug": "nexferrous-40",
       "name": "NexFerrous® 40",
       "partner": "polypharma",
       "image": "https://athena-ds.com/wp-content/uploads/2023/03/ferrous2.jpg",
-      "price": "",
       "sizes": [
         "Vegetarian capsules"
       ],
@@ -612,14 +703,18 @@
       "featured": true,
       "status": "published",
       "seoTitle": "",
-      "seoDescription": ""
+      "seoDescription": "",
+      "priceValue": 0,
+      "purchasable": false,
+      "inStock": true,
+      "variants": [],
+      "imageFit": "cover"
     },
     {
       "slug": "rena-vite",
       "name": "Rena-vite®",
       "partner": "polypharma",
       "image": "https://athena-ds.com/wp-content/uploads/2023/03/rena1.jpg",
-      "price": "",
       "sizes": [
         "Tablets"
       ],
@@ -633,7 +728,12 @@
       "featured": true,
       "status": "published",
       "seoTitle": "",
-      "seoDescription": ""
+      "seoDescription": "",
+      "priceValue": 0,
+      "purchasable": false,
+      "inStock": true,
+      "variants": [],
+      "imageFit": "cover"
     }
   ]
 }
