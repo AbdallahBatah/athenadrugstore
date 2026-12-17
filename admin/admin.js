@@ -192,7 +192,8 @@ R.dashboard = guard(async v => {
     h('div', { class: 'stat' }, h('b', {}, st.unread), h('span', {}, `Unread messages (${st.messages} total)`)),
     h('div', { class: 'stat' }, h('b', {}, st.subscribers), h('span', {}, 'Newsletter subscribers'))));
   const remote = S.content.products.filter(p => /^https?:/.test(p.image)).length;
-  if (remote) v.append(h('div', { class: 'note warn' }, `${remote} product images are still loaded from the old website. `, h('a', { href: '#images' }, 'Import them to this server →')));
+  if (remote) v.append(h('div', { class: 'note warn' }, `${remote} product images are still loaded from another website. `, h('a', { href: '#images' }, 'Import them to this server →')));
+  try { const miss = (await api('legacy-status')).filter(x => !x.stored).length; if (miss) v.append(h('div', { class: 'note warn' }, `${miss} original product images / logos are missing. `, h('a', { href: '#images' }, 'Restore them now →'))); } catch (e) {}
   if (!S.me.envPassword) v.append(h('div', { class: 'note' }, 'Tip: set an ADMIN_PASSWORD secret on your host, or change the password in Settings.'));
   v.append(h('div', { class: 'card' }, h('h3', {}, 'Quick actions'), h('div', { class: 'row' },
     h('a', { class: 'btn', href: '#products', onclick: e => { e.preventDefault(); location.hash = 'products'; setTimeout(() => R.editProduct(null), 80); } }, '+ Add product'),
@@ -311,7 +312,64 @@ R.partners = v => {
 };
 
 /* ----- product images (export / import) ----- */
+/* Read only the needed images out of a ZIP file in the browser (no full upload). */
+async function zipImages(file, wanted) {
+  const u8 = async (start, end) => new Uint8Array(await file.slice(start, end).arrayBuffer());
+  const tail = await u8(Math.max(0, file.size - 66000), file.size);
+  let eocd = -1; for (let i = tail.length - 22; i >= 0; i--) if (tail[i] === 0x50 && tail[i + 1] === 0x4b && tail[i + 2] === 5 && tail[i + 3] === 6) { eocd = i; break; }
+  if (eocd < 0) throw new Error('Not a valid ZIP file');
+  const dv = new DataView(tail.buffer, tail.byteOffset);
+  const count = dv.getUint16(eocd + 10, true), cdSize = dv.getUint32(eocd + 12, true), cdOff = dv.getUint32(eocd + 16, true);
+  const cd = await u8(cdOff, cdOff + cdSize), cv = new DataView(cd.buffer);
+  const out = []; let p = 0;
+  for (let n = 0; n < count && p < cd.length; n++) {
+    const method = cv.getUint16(p + 10, true), csize = cv.getUint32(p + 20, true), nlen = cv.getUint16(p + 28, true), elen = cv.getUint16(p + 30, true), clen = cv.getUint16(p + 32, true), loff = cv.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(cd.slice(p + 46, p + 46 + nlen)); p += 46 + nlen + elen + clen;
+    if (name.endsWith('/') || !wanted(name)) continue;
+    const lh = await u8(loff, loff + 30), lv = new DataView(lh.buffer);
+    const start = loff + 30 + lv.getUint16(26, true) + lv.getUint16(28, true);
+    let data = await u8(start, start + csize);
+    if (method === 8) data = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    else if (method !== 0) continue;
+    out.push({ name, data });
+  }
+  return out;
+}
+const b64 = u8 => new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(new Blob([u8])); });
+function legacyCard() {
+  const box = h('div', { class: 'card' }, h('h3', {}, 'Restore original product images & logos'), h('p', { class: 'hint' }, 'Loading…'));
+  const load = guard(async () => {
+    const list = await api('legacy-status');
+    const missing = list.filter(x => !x.stored);
+    box.innerHTML = '';
+    const multi = h('input', { type: 'file', multiple: true, accept: 'image/*,.zip,application/zip', hidden: true });
+    const log = h('pre', { style: 'white-space:pre-wrap;font-size:13px;margin-top:10px' });
+    multi.addEventListener('change', guard(async () => {
+      const byName = new Map(); list.forEach(x => { const k = x.file.toLowerCase(); if (!byName.has(k)) byName.set(k, []); byName.get(k).push(x.rel); });
+      const lines = []; let done = 0;
+      const put = async (name, u8) => { const rels = byName.get(name.split('/').pop().toLowerCase()); if (!rels) return; for (const rel of rels) { await api('legacy-upload', { method: 'POST', body: { rel, data: await b64(u8) } }); done++; lines.push('✓ ' + rel); log.textContent = lines.join('\n'); } };
+      for (const f of multi.files) {
+        if (/\.zip$/i.test(f.name)) { toast('Reading ZIP…'); const items = await zipImages(f, n => byName.has(n.split('/').pop().toLowerCase())); for (const it of items) await put(it.name, it.data); }
+        else await put(f.name, new Uint8Array(await f.arrayBuffer()));
+      }
+      toast(done ? `Restored ${done} image${done > 1 ? 's' : ''} ✓` : 'No matching file names found', !done); multi.value = ''; setTimeout(load, 600);
+    }));
+    box.append(h('h3', {}, 'Restore original product images & logos', h('span', { class: 'badge', style: missing.length ? 'background:#fdecee;color:#C31D37' : 'background:#e4f6ec;color:#1d8a4a' }, missing.length ? `${missing.length} missing` : 'All restored ✓')),
+      h('p', {}, 'These images used the old WordPress addresses (/wp-content/uploads/…). Upload the original files and they are matched by file name, stored permanently in the database and served at the same addresses (good for SEO).'),
+      h('p', { class: 'hint', style: 'margin:6px 0 12px' }, 'Tip: in your old hosting (GoDaddy → File Manager → public_html/wp-content/uploads) compress the folder to a ZIP and select it here – only the needed images are read from it.'),
+      h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => multi.click() }, '⬆ Upload ZIP or images'), multi),
+      log,
+      h('div', { style: 'overflow:auto;margin-top:12px' }, h('table', {}, h('tbody', {}, list.map(x => {
+        const one = h('input', { type: 'file', accept: 'image/*', hidden: true, onchange: guard(async () => { const f = one.files[0]; if (!f) return; await api('legacy-upload', { method: 'POST', body: { rel: x.rel, data: await b64(new Uint8Array(await f.arrayBuffer())) } }); toast('Image restored ✓'); load(); }) });
+        return h('tr', {}, h('td', {}, x.stored ? h('img', { class: 'th', src: x.url + '?v=' + Date.now(), alt: '' }) : h('span', { class: 'badge', style: 'background:#fdecee;color:#C31D37' }, 'Missing')),
+          h('td', {}, h('b', {}, x.usedBy.join(', ')), h('div', { class: 'hint' }, x.file)),
+          h('td', {}, h('div', { class: 'acts' }, h('button', { class: 'btn sm ' + (x.stored ? 'soft' : ''), onclick: () => one.click() }, x.stored ? 'Replace' : 'Upload'), one)));
+      })))));
+  });
+  load(); return box;
+}
 R.images = v => {
+  v.append(legacyCard());
   const c = S.content;
   const remote = c.products.filter(p => /^https?:/.test(p.image)).length + c.partners.filter(p => /^https?:/.test(p.logo)).length;
   const log = h('pre', { style: 'white-space:pre-wrap;font-size:13px;margin-top:12px' });

@@ -254,6 +254,29 @@ async function adminApi(req, res, route, url) {
       if (r.imported) await store.saveContent(next);
       return sendJSON(req, res, 200, r);
     }
+    case 'legacy-status': {
+      // every old WordPress image referenced by the content, and whether it is stored yet
+      const refs = new Map();
+      const add = (u, label) => { if (typeof u === 'string' && u.startsWith('/wp-content/uploads/')) { const rel = u.slice(20); if (!refs.has(rel)) refs.set(rel, []); refs.get(rel).push(label); } };
+      c.products.forEach(p => add(p.image, p.name));
+      c.partners.forEach(p => add(p.logo, p.name + ' logo'));
+      const walk = (o, k) => { if (!o || typeof o !== 'object') return; for (const key of Object.keys(o)) { const v = o[key]; if (typeof v === 'string') add(v, (k ? k + '.' : '') + key); else walk(v, key); } };
+      walk(c.sections, 'sections'); walk(c.seo, 'seo');
+      const out = [];
+      for (const [rel, usedBy] of refs) out.push({ rel, file: path.basename(rel), url: '/wp-content/uploads/' + rel, usedBy, stored: await store.fileExists('legacy', rel) });
+      return sendJSON(req, res, 200, out.sort((a, b) => a.stored - b.stored || a.rel.localeCompare(b.rel)));
+    }
+    case 'legacy-upload': {
+      if (m !== 'POST') break;
+      const b = await readBody(req, 14e6);
+      const rel = String(b.rel || '');
+      if (!/^[\w\-./]+\.(jpe?g|png|webp|gif)$/i.test(rel) || rel.includes('..')) return sendJSON(req, res, 400, { error: 'Invalid image path' });
+      const data = Buffer.from(String(b.data || '').replace(/^data:[^;]+;base64,/, ''), 'base64');
+      if (data.length < 100 || data.length > 10e6) return sendJSON(req, res, 400, { error: 'Image must be under 10 MB' });
+      await store.saveFile('legacy', rel, data);
+      legacyFail.delete(rel);
+      return sendJSON(req, res, 200, { ok: true, url: '/wp-content/uploads/' + rel });
+    }
     case 'restore': {
       const b = await readBody(req, 150e6);
       if (b.app !== 'athena-drug-store' || !b.content) return sendJSON(req, res, 400, { error: 'This is not an Athena backup file' });
