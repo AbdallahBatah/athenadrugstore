@@ -263,7 +263,7 @@ async function adminApi(req, res, route, url) {
       const walk = (o, k) => { if (!o || typeof o !== 'object') return; for (const key of Object.keys(o)) { const v = o[key]; if (typeof v === 'string') add(v, (k ? k + '.' : '') + key); else walk(v, key); } };
       walk(c.sections, 'sections'); walk(c.seo, 'seo');
       const out = [];
-      for (const [rel, usedBy] of refs) out.push({ rel, file: path.basename(rel), url: '/wp-content/uploads/' + rel, usedBy, stored: await store.fileExists('legacy', rel) });
+      for (const [rel, usedBy] of refs) out.push({ rel, file: path.basename(rel), url: '/wp-content/uploads/' + rel, usedBy, stored: !!bundledLegacy(rel) || await store.fileExists('legacy', rel) });
       return sendJSON(req, res, 200, out.sort((a, b) => a.stored - b.stored || a.rel.localeCompare(b.rel)));
     }
     case 'legacy-upload': {
@@ -378,10 +378,14 @@ async function saveUploadUnique(base, ext, data) {
    this site: served from storage; on first request fetched from LEGACY_IMAGE_ORIGIN (old host, if set) or
    the Internet Archive, then saved permanently (database or disk). */
 const legacyFail = new Map(), legacyBusy = new Map();
+const BUNDLED_LEGACY = path.join(ROOT, 'public', 'img', 'legacy');
+const bundledLegacy = rel => { const f = safeJoin(BUNDLED_LEGACY, rel); return f && fs.existsSync(f) ? f : null; };
 async function legacyFile(rel) {
   if (!/^[\w\-./]+\.(jpe?g|png|webp|gif)$/i.test(rel) || rel.includes('..')) return null;
-  const have = await store.filePath('legacy', rel);
+  const have = await store.filePath('legacy', rel);   // admin upload / restored copy wins
   if (have) return have;
+  const bundled = bundledLegacy(rel);                  // images shipped with the site (public/img/legacy)
+  if (bundled) return bundled;
   if ((legacyFail.get(rel) || 0) > Date.now()) return null;
   if (!legacyBusy.has(rel)) legacyBusy.set(rel, (async () => {
     const orig = 'https://athena-ds.com/wp-content/uploads/' + rel;
@@ -409,7 +413,7 @@ async function legacyFile(rel) {
 async function legacyImage(req, res, rel) {
   let f = null;
   try { f = await legacyFile(decodeURIComponent(rel)); } catch (e) { f = null; }
-  if (!f) return send(req, res, 404, 'Image not found', MIME['.txt'], { 'Cache-Control': 'no-store' });
+  if (!f) return send(req, res, 404, fs.readFileSync(path.join(ROOT, 'public', 'img', 'placeholder.svg')), MIME['.svg'], { 'Cache-Control': 'no-store' });
   serveFile(req, res, f, 'public, max-age=2592000');
 }
 

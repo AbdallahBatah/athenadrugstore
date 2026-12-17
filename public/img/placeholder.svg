@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <rect width="600" height="600" fill="#E3F3FD"/>
+  <g fill="#1356A0" opacity=".85">
+    <circle cx="262" cy="190" r="10"/><circle cx="282" cy="222" r="17"/><circle cx="268" cy="262" r="14"/><circle cx="306" cy="258" r="16"/>
+    <circle cx="258" cy="298" r="14"/><circle cx="330" cy="296" r="15"/><circle cx="244" cy="332" r="12"/><circle cx="356" cy="334" r="16"/>
+    <circle cx="230" cy="362" r="10"/><circle cx="384" cy="370" r="17"/><circle cx="216" cy="386" r="8"/><circle cx="416" cy="402" r="13"/>
+    <circle cx="240" cy="378" r="5"/><circle cx="262" cy="372" r="5"/><circle cx="286" cy="366" r="6"/><circle cx="312" cy="360" r="6"/><circle cx="338" cy="356" r="7"/>
+  </g>
+  <circle cx="446" cy="396" r="30" fill="#B9E2FA"/>
+  <text x="300" y="480" text-anchor="middle" font-family="Comfortaa, Nunito, Arial, sans-serif" font-size="26" font-weight="700" fill="#1356A0">Image coming soon</text>
+</svg>

@@ -12,6 +12,12 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ADS=window.ADS||{};
 const WA=ADS.whatsapp||'';
 
+/* ---------- missing images → branded placeholder ---------- */
+const PH='/img/placeholder.svg';
+const fixImg=img=>{if(img.dataset.fb||img.src.endsWith(PH))return;img.dataset.fb='1';img.src=PH};
+document.addEventListener('error',e=>{if(e.target&&e.target.tagName==='IMG')fixImg(e.target)},true);
+$$('img').forEach(img=>{if(img.complete&&img.naturalWidth===0&&img.getAttribute('src'))fixImg(img)});
+
 /* ---------- mobile drawer ---------- */
 $('.burger')&&$('.burger').addEventListener('click',()=>document.body.classList.toggle('menu-open'));
 $('.drawer')&&$('.drawer').addEventListener('click',e=>{if(e.target.closest('a'))document.body.classList.remove('menu-open')});
