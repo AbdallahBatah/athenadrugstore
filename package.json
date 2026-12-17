@@ -2,12 +2,17 @@
   "name": "athena-drug-store",
   "version": "1.0.0",
   "private": true,
-  "description": "Athena Drug Store (ADS) – interactive website with built-in CMS & admin panel. Zero dependencies.",
+  "description": "Athena Drug Store (ADS) \u2013 interactive website with built-in CMS, online store & admin panel. Uses PostgreSQL when DATABASE_URL is set, otherwise local files.",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js"
   },
-  "engines": { "node": ">=18" },
-  "license": "UNLICENSED"
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "pg": "^8.13.0"
+  }
 }

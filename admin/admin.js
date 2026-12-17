@@ -198,7 +198,7 @@ R.dashboard = guard(async v => {
     h('a', { class: 'btn', href: '#products', onclick: e => { e.preventDefault(); location.hash = 'products'; setTimeout(() => R.editProduct(null), 80); } }, '+ Add product'),
     h('a', { class: 'btn soft', href: '#sections' }, 'Edit page content'), h('a', { class: 'btn soft', href: '#seo' }, 'SEO titles & descriptions'),
     h('a', { class: 'btn soft', href: '#images' }, 'Export product images'), h('a', { class: 'btn soft', href: '/', target: '_blank' }, 'View website ↗'))),
-    h('div', { class: 'card' }, h('h3', {}, 'Site status'), h('p', {}, `Content last saved: ${st.updatedAt ? new Date(st.updatedAt).toLocaleString() : '—'}`), h('p', {}, `Media files: ${st.media}`), h('p', { class: 'hint' }, `Data folder: ${S.me.dataDir || ''}`)));
+    h('div', { class: 'card' }, h('h3', {}, 'Site status'), h('p', {}, `Content last saved: ${st.updatedAt ? new Date(st.updatedAt).toLocaleString() : '—'}`), h('p', {}, `Media files: ${st.media}`), h('p', { class: 'hint' }, `Storage: ${S.me.dataDir || ''}`)));
 });
 
 /* ----- products ----- */
@@ -318,7 +318,7 @@ R.images = v => {
   v.append(
     h('div', { class: 'card' }, h('h3', {}, 'Download all product images (ZIP)'), h('p', {}, `Exports all ${c.products.length} product images and ${c.partners.length} partner logos in one ZIP file, each named after its product (e.g. products/eace-energy-gum.jpg).`), h('br'),
       h('button', { class: 'btn', onclick: guard(async e => { const b = e.target; b.disabled = true; b.textContent = 'Preparing ZIP…'; try { const r = await api('export-images', { raw: true }); const blob = await r.blob(); const a = h('a', { href: URL.createObjectURL(blob), download: `athena-product-images-${new Date().toISOString().slice(0, 10)}.zip` }); document.body.append(a); a.click(); a.remove(); toast(`ZIP ready: ${r.headers.get('X-Images-Ok')} images${+r.headers.get('X-Images-Failed') ? ', ' + r.headers.get('X-Images-Failed') + ' failed (see README in ZIP)' : ''}`); } finally { b.disabled = false; b.textContent = '⬇ Download images ZIP'; } }) }, '⬇ Download images ZIP')),
-    h('div', { class: 'card' }, h('h3', {}, 'Import images from the old website'), h('p', {}, remote ? `${remote} images are still loaded from another website (e.g. the old athena-ds.com WordPress). Import copies them into this server’s Media Library and updates all links automatically – do this before switching the domain.` : 'All images are already stored on this server ✓'), h('br'),
+    h('div', { class: 'card' }, h('h3', {}, 'Import images from the old website'), h('p', {}, remote ? `${remote} images are still loaded from another website (e.g. the old athena-ds.com WordPress). Import copies them into this server’s Media Library and updates all links automatically – do this before switching the domain.` : 'All images are served by this server ✓ – old WordPress image addresses (/wp-content/uploads/…) are restored automatically and stored permanently.'), h('br'),
       h('button', { class: 'btn', disabled: !remote || S.dirty, onclick: guard(async e => { const b = e.target; b.disabled = true; b.textContent = 'Importing…'; const r = await api('import-images', { method: 'POST' }); log.textContent = r.log.join('\n'); toast(`Imported ${r.imported} images${r.failed ? ', ' + r.failed + ' failed' : ''}`, r.failed > 0); S.content = await api('content'); S.saved = clone(S.content); markClean(); b.textContent = 'Done'; }) }, '⇣ Import all images now'),
       S.dirty ? h('p', { class: 'hint' }, 'Save your changes first.') : null, log));
 };

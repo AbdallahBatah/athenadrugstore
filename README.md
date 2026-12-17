@@ -2,7 +2,7 @@
 
 The interactive website for **Athena Drug Store**, Amman, Jordan, with a built-in admin panel for managing content, products, SEO, media and messages.
 
-- **Zero dependencies**: plain Node.js 18+, no `npm install`, no database.
+- **One dependency** (`pg`), and only when a database is used. Locally it also runs with plain Node.js 18+ and file storage.
 - **Server-rendered pages**: every page reaches Google as complete HTML, and `/js/site.js` adds the animations.
 - **Brand system**: built from the logo's dots and circles, using brand blue `#1356A0`, sky `#B9E2FA` and white, with Comfortaa for headings.
 
@@ -19,17 +19,33 @@ Open **`/admin`** to manage the site. On first run, if no `ADMIN_PASSWORD` is se
 ## Deploy on Replit
 
 1. Import this GitHub repo into Replit. The `.replit` file already runs `node server.js`.
-2. Add these **Secrets**:
+2. Add a **PostgreSQL database** (Replit → Database). This sets `DATABASE_URL` for the workspace and for deployments.
+3. Add these **Secrets**:
    - `ADMIN_PASSWORD`: the admin login password.
    - `SESSION_SECRET`: any long random string.
-3. Press **Run** to test, then **Deploy**.
-4. Point the `athena-ds.com` domain to the deployment, then set **SEO & Tracking → Website address** to `https://athena-ds.com`.
+   - Optional: `LEGACY_IMAGE_ORIGIN`, the old WordPress host, so old images can be fetched from it.
+4. Press **Run** to test, then **Deploy**.
+5. Point the `athena-ds.com` domain to the deployment, then set **SEO & Tracking → Website address** to `https://athena-ds.com`.
 
-### ⚠️ Keep your edits safe (important)
+### Storage: PostgreSQL in production
 
-Everything you change in the admin is saved as files in `DATA_DIR` (default `./storage`). This includes content, uploads, messages and SEO files. Make sure this folder lives on storage that **survives restarts and redeploys** on your host, for example a Reserved VM or a mounted persistent disk. Set `DATA_DIR` to point there.
+When a `DATABASE_URL` is set (Replit → **Database → PostgreSQL**), **everything is stored in the database**: content, products, orders, messages, subscribers, SEO files, admin password, content history, and **all uploaded images**. Redeploys, restarts and multiple instances never lose data. The local disk is only used as an image cache.
 
-Also download **Admin → Backup & History → Download backup** after each editing session. A backup holds everything, images included, and can be restored on any server in one click.
+- Two tables are created automatically: `ads_kv` for JSON data and `ads_files` for images and files.
+- On first start with a database, any existing file-based data in `./storage` is **migrated automatically**.
+- Without `DATABASE_URL` (local development), everything is stored as files in `DATA_DIR` (default `./storage`).
+
+You can still use **Admin → Backup & History → Download backup** to keep an offline copy.
+
+### Old WordPress image addresses
+
+Requests to `/wp-content/uploads/...` (the old WordPress image paths, still used by the original product images and indexed by Google) are served by this site:
+
+1. If the image is already stored, it is served right away.
+2. Otherwise it is fetched once, from `LEGACY_IMAGE_ORIGIN` (the old host, if you set it) or from the Internet Archive.
+3. The fetched image is then **saved permanently** in the database.
+
+An image that isn't available from either source stays broken. Replace it from **Admin → Products → Product image → Upload**.
 
 ---
 
@@ -118,7 +134,7 @@ Each product is either **for sale** or **display only**, and you switch it per p
 ```
 server.js          HTTP server, routing, admin & public API
 lib/render.js      Page templates (server-side rendering)
-lib/store.js       File storage, revisions, admin credentials
+lib/store.js       Storage: PostgreSQL (DATABASE_URL) or files, revisions, admin credentials
 lib/images.js      Product-image ZIP export & remote image import
 public/            CSS, JS, brand images, icons
 admin/             Admin panel (HTML/CSS/JS)

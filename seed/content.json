@@ -258,7 +258,7 @@
       "slug": "biofrost",
       "name": "BioFrost",
       "country": "Finland",
-      "logo": "https://athena-ds.com/wp-content/uploads/2025/02/logo-athenas.jpg",
+      "logo": "/wp-content/uploads/2025/02/logo-athenas.jpg",
       "description": "Cold therapy, done naturally – drug-free pain-relief gels for muscles and joints.",
       "seoTitle": "BioFrost Cold Therapy Gels in Jordan | Athena Drug Store",
       "seoDescription": "Shop BioFrost Relief and Active cold & cold-heat therapy gels in Jordan – drug-free relief for muscles and joints. Fast delivery from Athena Drug Store."
@@ -267,7 +267,7 @@
       "slug": "eacegum",
       "name": "Eace Gum",
       "country": "Denmark",
-      "logo": "https://athena-ds.com/wp-content/uploads/2023/03/eas-1.jpg",
+      "logo": "/wp-content/uploads/2023/03/eas-1.jpg",
       "description": "A Danish startup founded in 2019 to reinvent chewing gum – functional gums that give everyday life an extra boost.",
       "seoTitle": "Eace Gum Functional Chewing Gum in Jordan | Athena Drug Store",
       "seoDescription": "Eace Gum+ Energy Boost, White Smile, Immunity Boost, Vitamin Boost and Healthy Teeth – functional Danish chewing gums available in Jordan."
@@ -276,7 +276,7 @@
       "slug": "cpc1hn",
       "name": "Ha Noi CPC1",
       "country": "Vietnam",
-      "logo": "https://athena-ds.com/wp-content/uploads/2023/03/3.jpg",
+      "logo": "/wp-content/uploads/2023/03/3.jpg",
       "description": "One of Vietnam’s leading OTC brands – trusted remedies and the Cjel jelly supplement range.",
       "seoTitle": "Ha Noi CPC1 & Cjel Supplements in Jordan | Athena Drug Store",
       "seoDescription": "Cjel Beauty, Iron, Bone, Befit, Calci D3K2 and Newborn D3K2 drops from Ha Noi CPC1 – available in Jordan through Athena Drug Store."
@@ -285,7 +285,7 @@
       "slug": "polypharma",
       "name": "PolyPharma",
       "country": "Canada",
-      "logo": "https://athena-ds.com/wp-content/uploads/2023/03/poly.jpg",
+      "logo": "/wp-content/uploads/2023/03/poly.jpg",
       "description": "A proudly Canadian company committed to quality products and better access to health.",
       "seoTitle": "PolyPharma Supplements in Jordan | Athena Drug Store",
       "seoDescription": "NexFerrous® 40 iron capsules and Rena-vite® for kidney patients from PolyPharma, Canada – available in Jordan."
@@ -296,7 +296,7 @@
       "slug": "cold-therapy-biofrost-relief",
       "name": "Cold Therapy Biofrost Relief",
       "partner": "biofrost",
-      "image": "https://athena-ds.com/wp-content/uploads/2025/02/relief-biofrost-web-500x500-1.jpg",
+      "image": "/wp-content/uploads/2025/02/relief-biofrost-web-500x500-1.jpg",
       "sizes": [
         "60 ml",
         "100 ml",
@@ -325,7 +325,7 @@
       "slug": "cold-therapy-biofrost-relief-roll-on-75ml",
       "name": "Cold Therapy Biofrost – Relief (Roll-On 75ml)",
       "partner": "biofrost",
-      "image": "https://athena-ds.com/wp-content/uploads/2025/02/relief-roll-on-75ml-500x500-1.jpg",
+      "image": "/wp-content/uploads/2025/02/relief-roll-on-75ml-500x500-1.jpg",
       "sizes": [
         "75 ml Roll-On"
       ],
@@ -351,7 +351,7 @@
       "slug": "biofrost-active-cold-heat-therapy",
       "name": "Biofrost Active – Cold Heat Therapy",
       "partner": "biofrost",
-      "image": "https://athena-ds.com/wp-content/uploads/2025/02/active-biofrost-web-1-500x500-1.jpg",
+      "image": "/wp-content/uploads/2025/02/active-biofrost-web-1-500x500-1.jpg",
       "sizes": [
         "60 ml",
         "100 ml",
@@ -380,7 +380,7 @@
       "slug": "biofrost-active-roll-on",
       "name": "Biofrost – Active Roll-On",
       "partner": "biofrost",
-      "image": "https://athena-ds.com/wp-content/uploads/2025/02/active-roll-on-75-500x500-1.jpg",
+      "image": "/wp-content/uploads/2025/02/active-roll-on-75-500x500-1.jpg",
       "sizes": [
         "75 ml Roll-On"
       ],
@@ -432,7 +432,7 @@
       "slug": "white-smile-12-pk",
       "name": "WHITE SMILE – 12 PK",
       "partner": "eacegum",
-      "image": "https://athena-ds.com/wp-content/uploads/2023/03/whith.jpg",
+      "image": "/wp-content/uploads/2023/03/whith.jpg",
       "sizes": [
         "12 PK",
         "Menthol Mint"
@@ -459,7 +459,7 @@
       "slug": "healthy-teeth-12-pk",
       "name": "HEALTHY TEETH – 12 PK",
       "partner": "eacegum",
-      "image": "https://athena-ds.com/wp-content/uploads/2023/03/health.jpg",
+      "image": "/wp-content/uploads/2023/03/health.jpg",
       "sizes": [
         "12 PK",
         "Sugar-free"
@@ -485,7 +485,7 @@
       "slug": "immunity-boost-eacegum",
       "name": "IMMUNITY BOOST Eacegum",
       "partner": "eacegum",
-      "image": "https://athena-ds.com/wp-content/uploads/2025/02/EACEGUMIMMUNITYBOOSTKATALOGPICTURE2.webp",
+      "image": "/wp-content/uploads/2025/02/EACEGUMIMMUNITYBOOSTKATALOGPICTURE2.webp",
       "sizes": [
         "12 PK",
         "Lemon & Ginger"
@@ -511,7 +511,7 @@
       "slug": "vitamin-boost-12-pk",
       "name": "VITAMIN BOOST – 12 PK",
       "partner": "eacegum",
-      "image": "https://athena-ds.com/wp-content/uploads/2023/03/vitamin.jpg",
+      "image": "/wp-content/uploads/2023/03/vitamin.jpg",
       "sizes": [
         "12 PK",
         "Mint"
@@ -537,7 +537,7 @@
       "slug": "cjel-beauty",
       "name": "Cjel Beauty",
       "partner": "cpc1hn",
-      "image": "https://athena-ds.com/wp-content/uploads/2023/12/9485a5c1-45ca-41f0-92b1-cecbbd8ecc99-600x645.jpg",
+      "image": "/wp-content/uploads/2023/12/9485a5c1-45ca-41f0-92b1-cecbbd8ecc99-600x645.jpg",
       "sizes": [
         "Jelly sachets"
       ],
@@ -564,7 +564,7 @@
       "slug": "cjel-befit-jelly",
       "name": "Cjel Befit – Jelly",
       "partner": "cpc1hn",
-      "image": "https://athena-ds.com/wp-content/uploads/2025/02/049c6885-adb4-48ab-a91f-55219645cef1.jpg",
+      "image": "/wp-content/uploads/2025/02/049c6885-adb4-48ab-a91f-55219645cef1.jpg",
       "sizes": [
         "Jelly sticks"
       ],
@@ -589,7 +589,7 @@
       "slug": "cjel-bone-jelly",
       "name": "Cjel Bone – Jelly",
       "partner": "cpc1hn",
-      "image": "https://athena-ds.com/wp-content/uploads/2025/02/38df577f-c4da-48ed-bc92-1e61b54dd34e.jpg",
+      "image": "/wp-content/uploads/2025/02/38df577f-c4da-48ed-bc92-1e61b54dd34e.jpg",
       "sizes": [
         "Jelly sticks"
       ],
@@ -614,7 +614,7 @@
       "slug": "cjel-calci-d3k2",
       "name": "Cjel Calci D3K2",
       "partner": "cpc1hn",
-      "image": "https://athena-ds.com/wp-content/uploads/2023/12/d9efa019-50da-46cb-b2d6-b046c2d4a30f.jpg",
+      "image": "/wp-content/uploads/2023/12/d9efa019-50da-46cb-b2d6-b046c2d4a30f.jpg",
       "sizes": [
         "Kids jelly"
       ],
@@ -639,7 +639,7 @@
       "slug": "cjel-iron-jelly",
       "name": "Cjel Iron – Jelly",
       "partner": "cpc1hn",
-      "image": "https://athena-ds.com/wp-content/uploads/2025/02/4922ff74-c395-4b8a-85ad-1434c6029366.jpg",
+      "image": "/wp-content/uploads/2025/02/4922ff74-c395-4b8a-85ad-1434c6029366.jpg",
       "sizes": [
         "Jelly sticks"
       ],
@@ -664,7 +664,7 @@
       "slug": "newborn-d3k2-drops",
       "name": "Newborn D3K2 Drops",
       "partner": "cpc1hn",
-      "image": "https://athena-ds.com/wp-content/uploads/2023/12/1640252135Newborn-D3K2.jpg",
+      "image": "/wp-content/uploads/2023/12/1640252135Newborn-D3K2.jpg",
       "sizes": [
         "Oral drops"
       ],
@@ -689,7 +689,7 @@
       "slug": "nexferrous-40",
       "name": "NexFerrous® 40",
       "partner": "polypharma",
-      "image": "https://athena-ds.com/wp-content/uploads/2023/03/ferrous2.jpg",
+      "image": "/wp-content/uploads/2023/03/ferrous2.jpg",
       "sizes": [
         "Vegetarian capsules"
       ],
@@ -714,7 +714,7 @@
       "slug": "rena-vite",
       "name": "Rena-vite®",
       "partner": "polypharma",
-      "image": "https://athena-ds.com/wp-content/uploads/2023/03/rena1.jpg",
+      "image": "/wp-content/uploads/2023/03/rena1.jpg",
       "sizes": [
         "Tablets"
       ],
